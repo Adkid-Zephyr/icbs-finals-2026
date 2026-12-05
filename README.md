@@ -1,12 +1,12 @@
 # 三科期末复习 · 2026 秋
 
-发班群可以直接取 [六张公式与知识点图卡](图卡) 和 [三页录像要点 PDF](录像要点.pdf)。图卡每道问题配一个公式和一段解题提示。录像要点每科一页，点击日期即可回到对应的课堂。回放需要课程账号。
+分享两份 PDF 就够了：[三科期末公式卡](三科期末公式卡.pdf) 每科两页，按「表、背、推、题给」区分；[课堂录像要点](录像要点.pdf) 每科一页，点日期可用课程账号打开回放。
 
-| 课程 | 两张图卡 | 主讲义 | 学习板 |
+| 公式卡页码 | 课程 | 主讲义 | 学习板 |
 |---|---|---|---|
-| IPM · Investments and Portfolio Management | [组合与套利](图卡/IPM-1.png) · [债券与衍生品](图卡/IPM-2.png) | [期末一本通](讲义/IPM_期末讲义_一本通.pdf) | — |
-| MFF · Mathematics for Finance | [单期市场与组合](图卡/MFF-1.png) · [树与连续时间](图卡/MFF-2.png) | [Mock 优先版一本通](讲义/MFF_期末讲义_一本通.pdf) | [学习板目录](学习板/MFF) |
-| FE · Financial Econometrics | [回归与诊断](图卡/FE-1.png) · [时间序列](图卡/FE-2.png) | [两天冲刺讲义](讲义/FE_两天冲刺讲义.pdf) | [学习板目录](学习板/FE) |
+| 1–2 | IPM · Investments and Portfolio Management | [期末一本通](讲义/IPM_期末讲义_一本通.pdf) | — |
+| 3–4 | MFF · Mathematics for Finance | [Mock 优先版一本通](讲义/MFF_期末讲义_一本通.pdf) | [学习板目录](学习板/MFF) |
+| 5–6 | FE · Financial Econometrics | [两天冲刺讲义](讲义/FE_两天冲刺讲义.pdf) | [学习板目录](学习板/FE) |
 
 ## 回查课堂原话
 
