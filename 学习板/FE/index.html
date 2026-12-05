@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FE 学习板</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;600;700&family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+/* VOICE: the same calm, exact voice as the printed handout《FE 一本通》— a page you study from, not a toy.
+   IDEA: the handout page itself, alive: each block (目标 / 公式 / 符号含义 / 代入数字 / 结果 / 考卷写法 / 易错) is one of the handout's titled boxes, revealed in turn.
+   PICTURE: a white A4-like page in the middle with tcolorbox-style titled boxes; every given number keeps one ink colour on the sheet and on the page.
+   COLOUR and TYPE: handout palette — navy #1F3A5F headings, kp blue, read purple, ok green, warn red, ext orange, tip teal on pale tints; serif body (Noto Serif / Noto Serif SC) like the PDF, sans bold titles (Noto Sans SC).
+   LAYOUT: navy band; problem sheet left, the page centre, tutor chat right — all resizable and collapsible; phones switch views with a 3-way control. */
+:root{color-scheme:light;
+ --navy:#1F3A5F;--kp:#2E6DA4;--kpb:#EEF4FA;--qg:#5A5A5A;--qb:#F5F5F2;--ok:#2E7D4F;--okd:#22603D;--okb:#EEF7F1;--wr:#A33A2B;--wrb:#FBEFEC;
+ --ex:#B5651D;--exb:#FCF4EA;--rp:#5B4A8B;--rpb:#F3F0FA;--tt:#1B7F79;--ttb:#EEF7F6;
+ --band:var(--navy);--bg:#E9ECF0;--panel:#fff;--ink:#1b1f27;--mute:#5d6470;--line:#d5d9e0;--soft:#F5F6F8;--acc:var(--kp);--blue:var(--kp);
+ --c1:#A33A2B;--c2:#2E6DA4;--c3:#2E7D4F;--c4:#B5651D;--c5:#5B4A8B;--c6:#1B7F79;--c7:#8A6D00;--c8:#6B4F3A;--c9:#C2185B;--c10:#00796B;
+ --serif:"Noto Serif","Noto Serif SC","Songti SC","STSong",Georgia,serif;--sans:"Noto Sans SC","PingFang SC",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip}
+button,select,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--kp);outline-offset:2px}
+/* ---------- top band ---------- */
+.top{background:var(--band);color:#fff;padding:10px max(2.4vw,14px);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.brand{font:700 20px/1.1 var(--sans);margin-right:auto}
+.brand small{display:block;font:400 12.5px/1.3 var(--sans);opacity:.78}
+.top select{background:#2a4a73;border:1px solid #4a6b96;color:#fff;border-radius:6px;padding:8px 10px;min-height:44px;max-width:min(70vw,380px)}
+.top .tb{background:transparent;border:1px solid #4a6b96;color:#fff;border-radius:6px;padding:8px 12px;min-height:44px;text-decoration:none;display:inline-flex;align-items:center}
+.lprog{font-size:13.5px;opacity:.85;white-space:nowrap}
+.lay{display:flex;gap:4px;background:#2a4a73;border:1px solid #4a6b96;border-radius:8px;padding:3px}
+.lay button{border:0;background:transparent;color:#d3ddec;border-radius:5px;padding:6px 10px;min-height:36px;font-size:13.5px}
+.lay button[aria-pressed=true]{background:#fff;color:var(--navy);font-weight:700}
+.seg{display:none}
+.grid{display:grid;grid-template-columns:280px 12px minmax(0,1fr) 12px 360px;gap:0;padding:14px max(2.4vw,12px);max-width:1920px;margin:0 auto;height:calc(100vh - 66px);min-height:600px}
+.grid>*{min-height:0}
+/* ---------- handout boxes (tcolorbox look) ---------- */
+.part,details.sec{border:1px solid var(--fr);border-radius:6px;background:var(--bk);overflow:hidden}
+.k-goal,#dk{--fr:var(--kp);--bk:var(--kpb)}
+.k-f,#df{--fr:var(--navy);--bk:#fff}
+.k-sym{--fr:var(--rp);--bk:var(--rpb)}
+.k-sub,#dq{--fr:#7d7d7d;--bk:var(--qb)}
+.k-res{--fr:var(--okd);--bk:#fff}
+.k-exam{--fr:var(--ok);--bk:var(--okb)}
+.k-warn{--fr:var(--wr);--bk:var(--wrb)}
+.k-why{--fr:var(--ex);--bk:var(--exb)}
+.k-chk,.k-curve,.k-tbl,.k-bars{--fr:#9a9a9a;--bk:#fff}
+.k-read{--fr:var(--rp);--bk:var(--rpb)}
+.k-hyp{--fr:var(--navy);--bk:#fff}
+.k-mean{--fr:var(--tt);--bk:var(--ttb)}
+.k-try{--fr:#9a9a9a;--bk:#fff}
+.k-pts{--fr:var(--tt);--bk:var(--ttb)}
+.k-deep{--fr:var(--ex);--bk:var(--exb)}
+.k-txt{--fr:var(--tt);--bk:var(--ttb)}
+/* ---------- sheet (left) ---------- */
+.info{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px;overflow:auto;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.chip{display:inline-block;font-size:12.5px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:1px 8px}
+.info h2{font:700 19px/1.3 var(--sans);color:var(--navy);margin:8px 0 6px}
+.lgoal{margin:0 0 6px;font:15px/1.6 var(--serif)}
+.lsrc{font-size:12.5px;color:var(--mute)}
+details.sec{margin:12px 0}
+details.sec>summary{cursor:pointer;list-style:none;background:var(--fr);color:#fff;font:700 13.5px/1.4 var(--sans);padding:4px 10px;user-select:none}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::before{content:"▾ "}details.sec:not([open])>summary::before{content:"▸ "}
+details.sec[hidden]{display:none}
+details.sec>div,details.sec>table{margin:0}
+.qbox{overflow-x:auto;padding:8px 10px 10px;font:14px/1.6 var(--serif)}
+.qbox .qh{display:flex;justify-content:space-between;align-items:center;font:700 12.5px var(--sans);color:var(--mute);margin-bottom:4px}
+.qh .qb{border:1px solid var(--line);background:#fff;border-radius:4px;font:500 12px var(--sans);padding:1px 8px;min-height:26px;margin-left:8px;color:var(--navy)}
+.qbox .qp{margin:6px 0 0;padding:4px 8px;border-left:3px solid transparent}
+.qbox .qp.on{border-left-color:var(--wr);background:#fff}
+.ktab{width:100%;border-collapse:collapse;font-size:14px}
+.ktab td{border-bottom:1px solid #d8e3ef;padding:6px 6px;vertical-align:top}
+.ktab tr:last-child td{border-bottom:0}
+.ktab tr:hover td{background:#fff}
+.ktab .sw{width:14px;padding-right:0}.ktab .sw i{display:block;width:10px;height:10px;border-radius:2px;margin-top:7px}
+.ktab .kv{text-align:right;white-space:nowrap;font-weight:700}
+.keyf{font-size:14px;padding:4px 10px 8px}.keyf p{margin:6px 0;padding:4px 0;border-bottom:1px dashed #d5d9e0;overflow-x:auto}.keyf p:last-child{border-bottom:0}
+/* colours for givens: SVG glyph fill + swatches */
+.c1{fill:var(--c1);color:var(--c1)}.c2{fill:var(--c2);color:var(--c2)}.c3{fill:var(--c3);color:var(--c3)}.c4{fill:var(--c4);color:var(--c4)}
+.c5{fill:var(--c5);color:var(--c5)}.c6{fill:var(--c6);color:var(--c6)}.c7{fill:var(--c7);color:var(--c7)}.c8{fill:var(--c8);color:var(--c8)}
+i.c1{background:var(--c1)}i.c2{background:var(--c2)}i.c3{background:var(--c3)}i.c4{background:var(--c4)}i.c5{background:var(--c5)}i.c6{background:var(--c6)}i.c7{background:var(--c7)}i.c8{background:var(--c8)}i.c9{background:var(--c9)}i.c10{background:var(--c10)}
+.c9{fill:var(--c9);color:var(--c9)}.c10{fill:var(--c10);color:var(--c10)}
+.hl-c1 .c1,.hl-c2 .c2,.hl-c3 .c3,.hl-c4 .c4,.hl-c5 .c5,.hl-c6 .c6,.hl-c7 .c7,.hl-c8 .c8,.hl-c9 .c9,.hl-c10 .c10{filter:drop-shadow(0 0 2px currentColor) drop-shadow(0 0 5px currentColor)}
+/* ---------- the page (centre) ---------- */
+.board{position:relative;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 10px 28px rgba(31,58,95,.10);display:flex;flex-direction:column;overflow:hidden;font-family:var(--serif)}
+.kstrip{display:none;flex-wrap:wrap;gap:6px;padding:10px 22px 0}
+.kstrip span{border:1px solid #d8e3ef;background:var(--kpb);border-radius:4px;padding:1px 8px;font-size:14px;white-space:nowrap}
+.kstrip span:hover{border-color:var(--kp)}
+.bhead{padding:10px 26px 4px}
+.brow{display:flex;align-items:center;gap:8px;border-bottom:1px solid #cfd3da;padding-bottom:6px}
+.crumb{margin-right:auto;font:12.5px/1.4 var(--sans);color:var(--qg)}
+.bt{border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:4px;min-height:30px;padding:0 9px;font:12.5px var(--sans);flex:none}
+.bhead h1{font:700 clamp(20px,2vw,26px)/1.25 var(--sans);color:var(--navy);margin:12px 0 8px;text-wrap:balance}
+.bhead h1.mock{color:var(--okd)}
+.dots{display:flex;flex-wrap:wrap;gap:6px}
+.dots button{min-width:30px;min-height:30px;border-radius:4px;border:1px solid #b9c3d1;background:#fff;color:var(--navy);font:13px var(--sans);padding:0 8px}
+.dots button.on{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700}
+.dots button.dn{background:var(--kpb);border-color:#c9d8ea;color:var(--kp)}
+.parts{flex:1;min-height:0;overflow:auto;padding:6px 26px 18px;scroll-behavior:smooth}
+.part{display:none;margin:10px 0;transition:box-shadow .2s}
+.part.show{display:block}
+.part.cur{box-shadow:0 0 0 2px var(--fr),0 6px 16px rgba(31,58,95,.12)}
+.lab{background:var(--fr);color:#fff;font:700 13px/1.5 var(--sans);padding:3px 10px;letter-spacing:.02em}
+.pc{overflow-x:auto;padding:8px 14px 10px;font-size:calc(17px*var(--fz,1));line-height:1.7}
+.pc p{margin:.2em 0}
+.pc mjx-container[display="true"]{margin:.35em 0 !important}
+.part.k-res .pc{font-size:calc(18px*var(--fz,1))}
+.part.k-exam .pc{font-size:calc(16px*var(--fz,1))}
+.stab{border-collapse:collapse;font-size:calc(15.5px*var(--fz,1));width:100%;max-width:780px}
+.stab td{border-bottom:1px solid #e2ddef;padding:5px 12px 5px 0;vertical-align:top}
+.stab tr:last-child td{border-bottom:0}
+.stab td:first-child{white-space:nowrap;width:1%}
+.stab td:nth-child(2){font-family:var(--sans);font-size:.94em}
+.stab td:last-child{color:var(--qg);white-space:nowrap}
+.steps4{margin:.2em 0;padding-left:1.4em}.steps4 li{margin:.15em 0}
+.chk .q{margin:0 0 6px}.chk button{border:1px dashed var(--navy);background:#fff;color:var(--navy);border-radius:4px;min-height:40px;padding:0 12px;font-family:var(--sans)}
+.chk .a{display:none;margin-top:8px;padding:6px 10px;background:var(--okb);border-left:3px solid var(--ok);color:var(--okd)}.chk.open .a{display:block}
+.curve svg{display:block;width:100%;max-width:480px;height:auto;color:var(--qg)}
+.curve .cap{font:13px var(--sans);color:var(--qg)}
+.done-card{display:none;margin:14px 0 4px;border:1px solid var(--ok);border-radius:6px;background:var(--okb);overflow:hidden}
+.done-card.on{display:block}
+.done-card b{display:block;background:var(--ok);color:#fff;font:700 13.5px var(--sans);padding:4px 10px}
+.done-card div{padding:8px 12px 0;font-family:var(--sans)}
+.done-card button{margin:8px 0 12px 12px;min-height:40px;border-radius:4px;border:1px solid var(--navy);background:var(--navy);color:#fff;font:700 14px var(--sans);padding:0 14px}
+.done-card button+button{background:#fff;color:var(--navy)}
+.foot{border-top:1px solid #e1e4e9;background:#fafbfc;font-family:var(--sans)}
+.sub{margin:8px 14px 0;background:var(--qb);border-left:3px solid var(--navy);padding:6px 12px;min-height:36px;font-size:14.5px;color:var(--ink)}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px 12px}
+.ctrl button,.ctrl select{min-height:44px;min-width:44px;border:1px solid #c3cad4;background:#fff;color:var(--navy);border-radius:5px;padding:6px 12px}
+.ctrl .primary{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700;min-width:120px}
+.ctrl .play{background:var(--kp);border-color:var(--kp);color:#fff;font-weight:700}
+.ctrl .sp{flex:1}
+/* ---------- chat (right) ---------- */
+.chat{background:var(--panel);border:1px solid var(--line);border-radius:6px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.chead{display:flex;gap:8px;align-items:center;padding:8px 12px;background:var(--navy);color:#fff;font:700 14px var(--sans)}
+.chead span{margin-right:auto}
+.chead select,.chead button{min-height:34px;border:1px solid #4a6b96;background:#2a4a73;color:#fff;border-radius:4px;padding:0 8px;flex:none;font:500 13px var(--sans)}
+.quick{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px 0}
+.quick button{border:1px solid #c9d8ea;background:var(--kpb);color:var(--navy);border-radius:4px;padding:3px 10px;font-size:13.5px;min-height:34px}
+.log{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.msg{border-radius:6px;padding:9px 12px;max-width:100%;overflow-wrap:anywhere;font-size:15px}
+.msg.u{align-self:flex-end;background:var(--navy);color:#fff;max-width:88%;font-family:var(--sans)}
+.msg.u img{max-width:120px;max-height:90px;border-radius:4px;display:block;margin-top:6px}
+.msg.a{background:#fff;border:1px solid var(--line);border-left:3px solid var(--kp);font-family:var(--serif)}
+.msg.a ul{margin:.3em 0;padding-left:1.2em}
+.msg .who{display:block;font:12px var(--sans);color:var(--mute);margin-top:4px}
+.msg .src{font:12px var(--sans);color:var(--mute);margin-bottom:4px}
+.msg .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.msg .acts button{border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:4px;padding:2px 10px;font:13px var(--sans);min-height:30px}
+.acti{font:12.5px var(--sans);color:var(--mute);border-left:2px solid var(--line);padding:2px 0 2px 8px;margin-bottom:6px}
+.acti div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acti .ok::before{content:"✓ ";color:var(--ok)}.acti .run::before{content:"… "}.acti .err::before{content:"× ";color:var(--wr)}
+.cite{border:1px solid var(--kp);color:var(--kp);background:#fff;border-radius:4px;padding:0 5px;font:12.5px var(--sans);margin:0 1px;line-height:1.5}
+.hint{color:var(--mute);font-size:13.5px;margin:0;font-family:var(--sans)}
+.atts{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px 0}.atts[hidden]{display:none}
+.att{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--soft);border-radius:4px;padding:3px 6px;font-size:13px}
+.att img{width:34px;height:34px;object-fit:cover;border-radius:3px}.att button{border:0;background:transparent;font-size:16px;min-width:24px;min-height:24px}
+.cform{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+.cform textarea{flex:1;resize:none;height:64px;border:1px solid var(--line);border-radius:5px;background:var(--soft);padding:8px 10px;font-size:16px}
+.cform button{border:0;border-radius:5px;background:var(--navy);color:#fff;font-weight:700;padding:0 14px;min-width:60px}
+.cform .clip{background:#fff;color:var(--navy);border:1px solid var(--line);font-weight:500;padding:0 10px}
+/* ---------- overlays ---------- */
+.toc,.viewer{position:fixed;inset:0;background:rgba(20,30,50,.45);display:none;z-index:20}
+.toc.on,.viewer.on{display:block}
+.toc .pan{position:absolute;right:0;top:0;bottom:0;width:min(460px,100%);background:var(--panel);overflow:auto;padding:16px}
+.toc h4{margin:14px 0 6px;color:var(--navy);font-size:14px}
+.toc button.li{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:5px;padding:10px 12px;margin:6px 0;min-height:44px}
+.toc button.li.cur{border-color:var(--navy);box-shadow:inset 3px 0 0 var(--navy)}.toc .ok{color:var(--ok);white-space:nowrap}
+.vpan{position:absolute;inset:4vh max(3vw,10px);background:var(--panel);border-radius:6px;display:flex;flex-direction:column;overflow:hidden;max-width:980px;margin:0 auto}
+.vhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.vhead b{margin-right:auto;font:700 16px var(--sans);color:var(--navy)}
+.vhead button{min-height:40px;border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:4px;padding:0 12px}
+.vtext{flex:1;overflow:auto;margin:0;padding:14px 18px;white-space:pre-wrap;font:14.5px/1.6 var(--serif)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:30}
+.toast.on{opacity:1}
+/* ---------- collapsible + resizable panels ---------- */
+.gut{position:relative;cursor:col-resize;touch-action:none;outline-offset:-2px}
+.gut::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:48px;margin:-24px 0 0 -2px;border-radius:2px;background:#c3c9d2;transition:background .15s,height .15s}
+.gut:hover::after,.gut:focus-visible::after,.gut.drag::after{background:var(--kp);height:84px;margin-top:-42px}
+.gut.off{cursor:default}.gut.off::after{display:none}
+body.dragging{cursor:col-resize;user-select:none}
+.rail{display:none;flex:1;align-items:center;justify-content:center;gap:10px;writing-mode:vertical-rl;border:0;background:transparent;color:var(--navy);font:700 15px var(--sans);letter-spacing:.25em;width:100%;min-height:220px;cursor:pointer}
+.rail::before{content:"展开 ▸";letter-spacing:.1em;font-weight:500;font-size:12.5px;opacity:.7}
+.ptools{display:flex;align-items:center;gap:8px}
+.ptools .chip{margin-right:auto}
+.fold{border:1px solid var(--line);background:#fff;border-radius:4px;min-height:30px;padding:0 9px;font:12.5px var(--sans);color:var(--mute);flex:none}
+.chead .fold{border-color:#4a6b96;background:#2a4a73;color:#fff}
+@media(min-width:1201px){.grid.ci .info>:not(.rail){display:none!important}.grid.ci .info{padding:0;overflow:hidden;display:flex}.grid.ci .info .rail{display:flex}.grid.ci .kstrip{display:flex}}
+@media(min-width:861px){.grid.cb .board>:not(.rail){display:none!important}.grid.cb .board .rail{display:flex}
+ .grid.cc .chat>:not(.rail){display:none!important}.grid.cc .chat .rail{display:flex}}
+@media(min-width:861px){.board:not(.playing) .sub{display:none}.grid:not(.cc) #huh{display:none}}
+@media(min-width:861px) and (pointer:fine){.ctrl .sm{min-height:34px;padding:3px 10px;font-size:14px}.ctrl button:not(.sm),.ctrl select:not(.sm){min-height:40px}}
+@media(max-width:1200px){.lay button[data-t=info],.info .fold{display:none}.top .lprog{display:none}.top select{max-width:min(46vw,340px)}}
+@media(max-width:860px){.lay,.fold,.bt.fold{display:none}}
+/* ---------- the page shows an answer or the question big ---------- */
+.bshow{position:absolute;inset:0;z-index:4;background:#fff;display:flex;flex-direction:column}
+.bshow[hidden]{display:none}
+.bshead{display:flex;align-items:center;gap:10px;padding:12px 26px 10px;border-bottom:1px solid #cfd3da}
+.bshead div{margin-right:auto;min-width:0}.bshead b{display:block;font:700 21px/1.3 var(--sans);color:var(--navy)}
+.bshead small{display:block;color:var(--qg);font:13px var(--sans);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bshead button{min-height:40px;border-radius:5px;border:1px solid var(--navy);background:var(--navy);color:#fff;font:700 14px var(--sans);padding:0 14px;flex:none}
+.bsbody{flex:1;overflow:auto;padding:16px 30px 24px;font-size:calc(19px*var(--fz,1));line-height:1.8}
+.bsbody ul{padding-left:1.3em}.bsbody strong{color:var(--navy)}
+.bsbody .qp{margin:10px 0;padding:6px 12px;border-left:3px solid transparent}.bsbody .qp.on{border-left-color:var(--wr);background:var(--qb)}
+/* ---------- chat: keep formulas inside the panel, fold old answers ---------- */
+.msg .ans{overflow-x:auto;overflow-y:hidden}
+.msg mjx-container.wide{cursor:zoom-in;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+.msg mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;max-width:100%;margin:.4em 0!important}
+.msg.a.fold .ans{max-height:5.4em;-webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent);cursor:pointer}
+.msg.a.fold .acti,.msg.a.fold .src{display:none}
+.msg .acts button[data-act=fold]::after{content:"收起"}.msg.a.fold .acts button[data-act=fold]::after{content:"展开全文"}
+
+/* ---------- 错题本 & 收藏 ---------- */
+.ptabs{display:flex;gap:2px;margin-right:auto;flex-wrap:wrap}
+.ptabs button{border:0;background:transparent;color:#cfd9ea;font:700 13.5px var(--sans);padding:5px 9px;border-radius:4px;min-height:34px}
+.ptabs button.on{background:#fff;color:var(--navy)}
+.ptabs .n{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:rgba(255,255,255,.22);font-size:11.5px;line-height:18px;text-align:center}
+.ptabs button.on .n{background:var(--kpb);color:var(--kp)}
+.ptabs .n.due{background:var(--wr);color:#fff}
+.pane{display:none;flex:1;min-height:0;flex-direction:column}.pane.on{display:flex}
+.ctool{display:flex;gap:6px;align-items:center;padding:8px 12px 0}
+.ctool .hint{margin-right:auto;font-size:12.5px}
+.ctool select,.ctool button,.nbbar select,.nbbar button{min-height:32px;border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:4px;padding:0 8px;font:13px var(--sans)}
+.nbbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line)}
+.nbbar .grow{margin-right:auto}
+.nbstat{width:100%;font:12.5px var(--sans);color:var(--mute)}
+.nblist{flex:1;overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:10px}
+.nb{border:1px solid var(--line);border-radius:6px;background:#fff;padding:8px 10px;font-family:var(--serif)}
+.nb.done{background:#fbfcfb}
+.nb.flash{box-shadow:0 0 0 3px var(--ex)}
+.nbsrc{font:12.5px/1.4 var(--sans);color:var(--kp);cursor:pointer}
+.nbsrc:hover{text-decoration:underline}
+.nb .part{display:block;margin:6px 0}.nb .part .pc{font-size:15px;padding:6px 10px}
+.nbq{font:600 14.5px/1.5 var(--sans);color:var(--navy);margin:4px 0}
+.nba{font-size:15px;max-height:9em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent);cursor:pointer}
+.nba.open{max-height:none;-webkit-mask-image:none;mask-image:none}
+.nb .meta{font:12px var(--sans);color:var(--mute);margin-top:4px}
+.nb .meta .st{color:var(--wr);font-weight:700}.nb.done .meta .st{color:var(--ok)}
+.nb .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.nb .acts button{border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:4px;padding:2px 9px;font:12.5px var(--sans);min-height:30px}
+.nb .acts .good,.chk .r .good{border:1px solid var(--ok);color:var(--ok)}.nb .acts .bad,.chk .r .bad{border:1px solid var(--wr);color:var(--wr)}
+.nb .acts .sure{background:var(--wr);color:#fff;border-color:var(--wr)}
+.nbempty{font:14px/1.8 var(--sans);color:var(--mute);margin:0}
+.lab{display:flex;align-items:center;gap:8px}
+.lab .pa{margin-left:auto;display:flex;gap:4px;flex:none}
+.lab .pa button{border:1px solid rgba(255,255,255,.6);background:transparent;color:#fff;border-radius:3px;font:500 11.5px/1 var(--sans);padding:3px 7px;min-height:22px;opacity:.85}
+.lab .pa button:hover{opacity:1;background:rgba(255,255,255,.15)}
+.lab .pa button.on{background:#fff;color:var(--fr);opacity:1}
+.nb .lab .pa{display:none}
+.chk .r{display:none;gap:8px;margin-top:8px;flex-wrap:wrap}.chk.open .r{display:flex}
+.chk .r button{min-height:36px;border-radius:4px;padding:0 12px;font:13.5px var(--sans);background:#fff}
+.part.flash{box-shadow:0 0 0 3px var(--ex),0 6px 16px rgba(31,58,95,.12)}
+#sfav.on{background:var(--exb);border-color:var(--ex);color:var(--ex)}
+.dots button{position:relative}
+.dots button.fv::after{content:"★";position:absolute;top:-8px;right:-5px;font-size:11px;color:var(--ex)}
+.dots button.wr::before{content:"";position:absolute;bottom:-5px;left:50%;margin-left:-3px;width:6px;height:6px;border-radius:50%;background:var(--wr)}
+.msg .acts button.on{background:var(--kpb);border-color:var(--kp)}
+.toc .wrn{color:var(--wr);font-size:12.5px;margin-left:6px}
+/* ---------- FE：回归表、检验设定、ACF/PACF 图（样式和符号表 .stab 一致） ---------- */
+.rtabs{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:flex-start}
+.rtw{overflow-x:auto;max-width:100%}
+.rt{border-collapse:collapse;font-size:calc(14.5px*var(--fz,1));line-height:1.45}
+.rt caption{caption-side:bottom;font:12.5px var(--sans);color:var(--qg);padding-top:4px;text-align:left}
+.rt th{font-weight:600;border-top:1.5px solid #333;border-bottom:1px solid #333;padding:3px 9px;text-align:right;white-space:nowrap}
+.rt th:first-child,.rt td:first-child{text-align:left}
+.rt td{padding:2px 9px;text-align:right;white-space:nowrap}
+.rt tr.sep td{border-top:1px solid #333}.rt tr.last td{border-bottom:1.5px solid #333}
+.rt tr.pre td{font-size:.92em;color:var(--qg);text-align:left}
+.rt .hc{font-weight:700}
+.qbox .rt{font-size:12.5px}
+.htab{border-collapse:collapse;font-size:calc(15.5px*var(--fz,1));width:100%}
+.htab td{border-bottom:1px solid #e2ddef;padding:5px 12px 5px 0;vertical-align:top}
+.htab tr:last-child td{border-bottom:0}
+.htab td:first-child{white-space:nowrap;width:1%;font-family:var(--sans);font-size:.94em;color:var(--qg)}
+.readl{margin:.2em 0;padding-left:1.4em}.readl li{margin:.15em 0}
+.bars svg{display:block;width:100%;max-width:520px;height:auto}
+.bars .cap{font:13px var(--sans);color:var(--qg)}
+.ktab .at{display:block;font-size:12.5px;color:var(--mute)}
+.toc .mode{display:flex;gap:6px;margin:10px 0 0}
+.toc .mode button{flex:1;min-height:40px;border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:5px}
+.toc .mode button.on{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700}
+.chk .tm{font:13px/1.5 var(--sans);color:var(--mute);margin:6px 0 8px}
+.chk.try .a,.chk.deep .a{background:#fff;color:var(--ink)}.chk.try .a{border-left-color:#9a9a9a}.chk.deep .a{border-left-color:var(--ex)}
+.chk.pts .r{display:flex}
+.ptl{margin:.1em 0 .3em;padding:0;list-style:none}.ptl li{margin:.3em 0;padding-left:3.6em;text-indent:-3.6em}
+.ptl b.m{display:inline-block;min-width:3.4em;text-indent:0;font:700 12.5px var(--sans);color:var(--tt)}
+/* ---------- widths ---------- */
+@media(max-width:1200px){#g1{display:none}.grid{grid-template-columns:minmax(0,1fr) 12px 360px}.info{display:none}.kstrip{display:flex}
+ .grid[data-v=info] .info{display:block;position:fixed;inset:66px 10px 10px auto;width:min(380px,92vw);z-index:15;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+ .seg{display:flex;gap:6px;padding:8px max(2.4vw,12px) 0;max-width:1920px;margin:0 auto}
+ .seg button{min-height:40px;border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:5px;padding:0 14px}
+ .seg button[data-v=board],.seg button[data-v=chat]{display:none}}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr);height:auto;min-height:0;padding-top:8px;gap:14px}.gut{display:none}
+ .brand small{display:none}.top select{flex:1 1 55%}
+ .board{height:auto;min-height:0;overflow:visible}.parts{overflow:visible;flex:none}
+ .foot{position:sticky;bottom:0;z-index:5;box-shadow:0 -4px 12px rgba(0,0,0,.06)}
+ .ctrl .opt{display:none}.ctrl{gap:6px;padding:8px 10px 10px}.ctrl button{padding:6px 10px}.ctrl .primary{min-width:104px}.sub{font-size:14px;margin:8px 10px 0}
+ .seg button[data-v=board],.seg button[data-v=chat]{display:inline-block}
+ .seg button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+ .grid[data-v=info] .info{position:static;width:auto;box-shadow:none}
+ .grid:not([data-v=chat]) .chat{display:none}.grid[data-v=chat] .board,.grid[data-v=info] .board{display:none}
+ .chat{height:calc(100vh - 150px);min-height:480px}
+ .bhead,.parts{padding-left:14px;padding-right:14px}
+ .pc{font-size:16px}.top .lprog{display:none}}
+@media(prefers-reduced-motion:reduce){.parts{scroll-behavior:auto}.part{transition:none}}
+</style>
+<script>
+window.MathJax={loader:{load:['[tex]/html']},
+ tex:{packages:{'[+]':['html']},inlineMath:[['\\(','\\)'],['$','$']],displayMath:[['\\[','\\]'],['$$','$$']],
+ macros:{PP:'\\mathbb{P}',QQ:'\\mathbb{Q}',EE:'\\mathbb{E}',dd:'\\mathrm{d}',N:'\\mathcal{N}',F:'\\mathcal{F}',Var:'\\operatorname{Var}',Cov:'\\operatorname{Cov}',Corr:'\\operatorname{Corr}',lt:'<',gt:'>'}},
+ svg:{fontCache:'global'},
+ startup:{typeset:false,ready(){MathJax.startup.defaultReady();window.__mjok&&window.__mjok()}}};
+window.__mj=new Promise(r=>{window.__mjok=r});
+</script>
+</head>
+<body>
+<header class="top">
+ <div class="brand">FE 学习板<small>W01–W08 · 公式 → 符号 → 代数字，一块一块讲</small></div>
+ <select id="lsel" aria-label="选择课"></select>
+ <span class="lprog" id="lprog"></span>
+ <div class="lay" id="lay" role="group" aria-label="显示哪几栏"><button data-t="info" aria-pressed="true">题目</button><button data-t="board" aria-pressed="true">板书</button><button data-t="chat" aria-pressed="true">问 Claude</button></div>
+ <button class="tb" id="tocb">目录</button>
+ <a class="tb" href="../../讲义/FE_两天冲刺讲义.pdf" target="_blank" rel="noopener">一本通</a>
+</header>
+<nav class="seg" id="seg" aria-label="切换视图"><button data-v="info">题目 · 已知量</button><button data-v="board" class="on">板书</button><button data-v="chat">问 Claude</button></nav>
+<main class="grid" id="grid" data-v="board">
+ <aside class="info" id="info" aria-label="题目与已知量">
+  <button class="rail" data-open="info" aria-label="展开题目与已知量">题目 · 已知量</button>
+  <div class="ptools"><span class="chip" id="lch"></span><button class="fold" data-fold="info" title="收起这一栏，板书变宽">收起 ◂</button></div>
+  <h2 id="ltitle"></h2>
+  <p class="lgoal" id="lgoal"></p>
+  <div class="lsrc" id="lsrc"></div>
+  <details class="sec" id="dq" open><summary>原题</summary><div id="qbox"></div></details>
+  <details class="sec" id="dk" open><summary>已知量（板书里同色的数字就是它）</summary><table class="ktab" id="ktab"></table></details>
+  <details class="sec" id="df" open><summary>本课要记的公式</summary><div id="keyf"></div></details>
+ </aside>
+ <div class="gut" id="g1" role="separator" aria-orientation="vertical" aria-label="拖动调整题目栏宽度（双击恢复）" tabindex="0"></div>
+ <section class="board" id="board" aria-label="板书">
+  <button class="rail" data-open="board" aria-label="展开板书">板书</button>
+  <div class="kstrip" id="kstrip"></div>
+  <header class="bhead"><div class="brow"><div class="crumb" id="crumb"></div><button class="bt" id="sfav" title="收藏这一步（快捷键 S）">☆ 收藏这一步</button><button class="bt" id="fs" title="板书字号">字号 100%</button><button class="bt fold" data-fold="board" title="收起板书，对话变宽">收起</button></div><h1 id="stitle"></h1><div class="dots" id="dots" aria-label="本课的步骤"></div></header>
+  <div class="parts" id="parts" aria-live="polite"></div>
+  <div class="foot">
+  <div class="sub" id="subt" role="status"></div>
+  <div class="ctrl">
+   <button id="pP" title="上一块（←）">◀ 上一块</button>
+   <button id="nP" class="primary" title="下一块（空格 或 →）">下一块 ▶</button>
+   <button id="play" class="play" title="自动讲解">播放</button>
+   <span class="sp"></span>
+   <button id="pS" class="opt sm" title="上一步（Shift+←）">上一步</button>
+   <button id="nS" class="opt sm" title="下一步（Shift+→）">下一步</button>
+   <button id="all" class="sm">整步展开</button>
+   <select id="rate" class="opt sm" aria-label="语速"><option value="0.85">慢速</option><option value="1" selected>正常语速</option><option value="1.2">快速</option></select>
+   <button id="voice" class="sm" aria-pressed="true">配音：开</button>
+   <button id="huh" class="sm">这块没懂</button>
+  </div>
+  </div>
+  <div class="bshow" id="bshow" hidden><div class="bshead"><div><b id="bstitle"></b><small id="bssub"></small></div><button id="bsx">回到板书</button></div><div class="bsbody" id="bsbody"></div></div>
+ </section>
+ <div class="gut" id="g2" role="separator" aria-orientation="vertical" aria-label="拖动调整对话栏宽度（双击恢复）" tabindex="0"></div>
+ <aside class="chat" id="chat" aria-label="问 Claude">
+  <button class="rail" data-open="chat" aria-label="展开问 Claude">问 Claude</button>
+  <div class="chead"><div class="ptabs" id="ptabs" role="tablist"><button data-tab="ask" class="on" role="tab">问 Claude</button><button data-tab="wrong" role="tab">错题本<span class="n" id="nW">0</span></button><button data-tab="fav" role="tab">收藏<span class="n" id="nF">0</span></button></div><button class="fold" data-fold="chat" title="收起这一栏，板书变宽">收起 ▸</button></div>
+  <div class="pane on" id="p-ask">
+  <div class="ctool"><span class="hint">它知道你停在哪一块</span><button id="newchat">新对话</button><select id="model" aria-label="模型"><option value="quick">快速 · Haiku</option><option value="std" selected>标准 · Sonnet</option><option value="deep">深入</option></select></div>
+  <div class="quick" id="quick">
+   <button data-q="这一块我没看懂。换一种更直白的说法讲，按“公式 → 每个符号是什么 → 代入本题数字”的顺序。">这块没懂</button>
+   <button data-q="把这一步公式里的每个符号再逐个讲一遍：它是什么、在本题里等于多少、从题目哪里来。">每个符号是啥</button>
+   <button data-q="为什么这一步要这样做？用一两句话讲直觉，再说如果不这样做会错在哪。">为什么这样做</button>
+   <button data-q="按这一步的方法，换一组数字出一道小题考我。只给题，不给答案。">换数字考我</button>
+   <button data-q="这一步在考卷上应该怎么写才拿满分？给能直接抄的英文，并标出每个得分点。">考卷怎么写</button>
+  </div>
+  <div class="log" id="log"></div>
+  <div class="atts" id="atts" hidden></div>
+  <form class="cform" id="cform"><button type="button" class="clip" id="attach" title="上传图片（手写过程的照片）、PDF 或文本；也可以直接粘贴截图">附件</button><input type="file" id="file" accept="image/*,.pdf,.txt,.md,.tex,.csv" multiple hidden><textarea id="q" placeholder="随时问：比如“k 为什么要算常数项？”Enter 发送" aria-label="问题"></textarea><button id="send">发送</button></form>
+  </div>
+  <div class="pane" id="p-wrong">
+   <div class="nbbar"><select id="wf" aria-label="筛选错题"><option value="due">今天该复习</option><option value="open">未掌握</option><option value="all">全部</option></select><button id="wquiz" class="grow">让 Claude 按错题本考我</button><button id="wcopy">复制</button><div class="nbstat" id="wstat"></div></div>
+   <div class="nblist" id="wlist"></div>
+  </div>
+  <div class="pane" id="p-fav">
+   <div class="nbbar"><select id="ff" aria-label="筛选收藏" class="grow"><option value="all">全部收藏</option><option value="block">板书里的块</option><option value="step">整步</option><option value="qa">Claude 的回答</option></select><button id="fcopy">复制</button></div>
+   <div class="nblist" id="flist"></div>
+  </div>
+ </aside>
+</main>
+<div class="toc" id="toc"><div class="pan" id="tocp"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-labelledby="vtitle"><div class="vpan"><div class="vhead"><b id="vtitle"></b><button id="vprev">上一页</button><button id="vnext">下一页</button><button id="vask">让 Claude 讲这一页</button><button id="vx">关闭</button></div><pre class="vtext" id="vtext"></pre></div></div>
+<script src="lessons.js"></script>
+<script>
+function FEAPP(){
+const $=id=>document.getElementById(id);
+const use=n=>(window.claude&&typeof window.claude.use==='function')?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L=window.LESSONS||[];
+const FLAT=[];L.forEach((l,li)=>l.steps.forEach((s,si)=>FLAT.push({l:li,s:si})));
+const store={get(k,d){try{const v=localStorage.getItem('feboard.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('feboard.'+k,JSON.stringify(v))}catch(e){}}};
+const typeset=el=>window.__mj.then(()=>MathJax.typesetPromise([el])).catch(()=>{});
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)}
+function plain(html){const d=document.createElement('div');d.innerHTML=html;return d.textContent.replace(/\s+/g,' ').trim()}
+const LAB={goal:'目标',f:'公式',sym:'符号含义',sub:'代入数字',res:'结果',exam:'考卷写法 · Model answer',warn:'易错 / 评分提示',why:'为什么',chk:'自测',curve:'看图',txt:'要点 / 评分',tbl:'看表',bars:'看图',read:'读表：去哪一行、哪一列找',hyp:'检验设定',mean:'结论的含义',try:'先自己做',pts:'得分点 · 对照打分',deep:'细讲 · 想深入再展开'};
+const HYP=[['h0','H₀'],['h1','H₁'],['stat','检验统计量'],['dist','分布 · 自由度'],['crit','5% 临界值'],['rule','拒绝规则']];
+function fitIn(sel,min,pad){document.querySelectorAll(sel).forEach(c=>{const svg=c.querySelector('svg');if(!svg)return;svg.style.width='';svg.style.height='';c.classList.remove('wide');const P=c.parentElement,cs=getComputedStyle(P),nat=svg.getBoundingClientRect().width,av=P.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-pad;if(!nat||av<=0)return;const r=av/nat;if(r<1&&r>=min){svg.style.width=(nat*r).toFixed(1)+'px';svg.style.height='auto'}else if(r<min){c.classList.add('wide');c.title='公式较长：可左右滑动，或点一下放大看'}})}
+function fit(){fitIn('#parts .part.show mjx-container[display="true"]',0.62,24);fitIn('#qbox mjx-container[display="true"]',0.6,4);fitIn('#bsbody mjx-container[display="true"]',0.6,8)}
+function fitChat(){fitIn('#log .msg.a:not(.fold) mjx-container[display="true"]',0.6,4)}
+let fitT=null;addEventListener('resize',()=>{clearTimeout(fitT);fitT=setTimeout(layout,200)});
+
+/* ---------- position & progress ---------- */
+const lidx=id=>L.findIndex(l=>l.id===id);
+let pos=(()=>{const p=store.get('pos',null);const li=p?lidx(p.id):-1;if(li<0)return{l:0,s:0,p:0,ts:0};const s=Math.min(p.s|0,L[li].steps.length-1);return{l:li,s,p:Math.min(p.p|0,L[li].steps[s].p.length-1),ts:p.ts||0}})();
+let done=new Set(store.get('done',[]));
+const flatNo=()=>FLAT.findIndex(x=>x.l===pos.l&&x.s===pos.s)+1;
+
+/* ---------- colours for the givens ---------- */
+function kmap(l){if(!l._km){l._km={};(l.known||[]).forEach((k,i)=>l._km[k.k]=Object.assign({c:'c'+(i%10+1)},k))}return l._km}
+const tx=(str,l)=>String(str??'').replace(/\\([VY])\{(\w+)\}/g,(all,t,k)=>{const x=kmap(l)[k];return x?`{\\class{${x.c}}{${t==='V'?x.v:x.y}}}`:all});
+const txPlain=(str,l)=>String(str??'').replace(/\\([VY])\{(\w+)\}/g,(all,t,k)=>{const x=kmap(l)[k];return x?(t==='V'?x.v:x.y):all});
+
+/* ---------- the sheet (left) ---------- */
+function cellMap(l){if(!l._cm){l._cm={};Object.values(kmap(l)).forEach(x=>{if(x.cell)l._cm[x.cell]=x.c})}return l._cm}
+function tblHTML(l,tid){const t=(l.tables||{})[tid];if(!t)return'';const cm=cellMap(l),n=t.head.length;
+ const td=(v,ref,span)=>{const c=cm[tid+':'+ref];return `<td${span?` colspan="${span}"`:''}${c?` class="hc ${c}"`:''}>${esc(v)}</td>`};
+ let h=`<div class="rtw"><table class="rt"><caption>${esc(t.cap)}</caption>`;
+ (t.pre||[]).forEach((p,i)=>{const c=cm[tid+':p'+i];h+=`<tr class="pre"><td colspan="${n}">${esc(p[0])}: <span${c?` class="hc ${c}"`:''}>${esc(p[1])}</span></td></tr>`});
+ h+='<tr>'+t.head.map(x=>`<th>${esc(x)}</th>`).join('')+'</tr>';
+ const st=t.stats||[];
+ t.rows.forEach((r,i)=>{h+=`<tr${!st.length&&i===t.rows.length-1?' class="last"':''}>`+r.map((v,j)=>td(v,`r${i}.${j}`)).join('')+'</tr>'});
+ st.forEach((r,i)=>{const cls=[i===0?'sep':'',i===st.length-1?'last':''].join(' ').trim();h+=`<tr${cls?` class="${cls}"`:''}>`+(n>=5?td(r[0],`s${i}.0`)+td(r[1],`s${i}.1`)+td(r[2],`s${i}.2`,n-3)+td(r[3],`s${i}.3`):r.map((v,j)=>td(v,`s${i}.${j}`)).join(''))+'</tr>'});
+ return h+'</table></div>'}
+function tblPlain(l,tid){const t=(l.tables||{})[tid];if(!t)return'';return `${t.cap}\n`+(t.pre||[]).map(p=>p[0]+': '+p[1]).join('；')+'\n'+t.head.join(' | ')+'\n'+t.rows.map(r=>r.join(' | ')).join('\n')+((t.stats||[]).length?'\n'+t.stats.map(r=>r.filter(Boolean).join(' | ')).join('\n'):'')}
+function qHTML(l,qp,small){const q=l.q;return `<div class="qbox"><div class="qh"><span>原题 · ${esc(q.title)} · ${esc(q.file)} ${esc(q.page)}</span><span>${esc(q.marks)}${small?'<button type="button" class="qb" id="qboard" title="把原题放大到板书区域">放大看</button>':''}</span></div><p style="margin:4px 0 0">${tx(q.parts[''],l)}</p>`+
+  (l.tables?'<div class="rtabs">'+Object.keys(l.tables).map(t=>tblHTML(l,t)).join('')+'</div>':'')+
+  Object.keys(q.parts).filter(k=>k).map(k=>`<p class="qp${k===qp?' on':''}" data-qp="${k}"><b>(${k})</b> ${tx(q.parts[k],l)}</p>`).join('')+'</div>'}
+function renderLesson(){
+ const l=L[pos.l];
+ $('lch').textContent=l.ch;$('ltitle').textContent=l.t;$('lgoal').innerHTML=tx(l.goal||'',l)+((l.unknown||[]).length?'<br>要求的：'+l.unknown.map(esc).join('；'):'');$('lsrc').textContent='对照：'+l.src;
+ $('dq').hidden=!l.q;$('df').hidden=!(l.keyf&&l.keyf.length);$('dk').hidden=!(l.known&&l.known.length);
+ $('qbox').innerHTML=l.q?qHTML(l,null,true):'';
+ $('ktab').innerHTML=(l.known||[]).map(k=>{const c=kmap(l)[k.k].c;return `<tr data-c="${c}"><td class="sw"><i class="${c}"></i></td><td>$${tx('\\Y{'+k.k+'}',l)}$</td><td>${esc(k.zh)}${k.at?`<span class="at">${esc(k.at)}</span>`:''}</td><td class="kv">$${tx('\\V{'+k.k+'}',l)}$</td></tr>`}).join('');
+ $('keyf').innerHTML=l.keyf&&l.keyf.length?'<div class="keyf">'+l.keyf.map(f=>`<p>${f}</p>`).join('')+'</div>':'';
+ $('kstrip').innerHTML=(l.known||[]).map(k=>`<span data-c="${kmap(l)[k.k].c}">$${tx('\\Y{'+k.k+'}',l)}=${tx('\\V{'+k.k+'}',l)}$</span>`).join('');
+ $('lsel').value=l.id;
+ typeset($('info')).then(fit);typeset($('kstrip'));renderToc();
+}
+function hl(c){const b=$('board');[...b.classList].filter(x=>x.startsWith('hl-')).forEach(x=>b.classList.remove(x));if(c)b.classList.add('hl-'+c)}
+$('ktab').addEventListener('mouseover',e=>{const r=e.target.closest('tr[data-c]');hl(r&&r.dataset.c)});$('ktab').addEventListener('mouseleave',()=>hl(null));
+$('kstrip').addEventListener('mouseover',e=>{const r=e.target.closest('[data-c]');hl(r&&r.dataset.c)});$('kstrip').addEventListener('mouseleave',()=>hl(null));
+
+/* ---------- the board (centre) ---------- */
+function drawCurve(el){
+ const d=el.dataset,m1=+d.m,m2=d.m2!==undefined?+d.m2:null,sd=+d.sd,a=d.a!==undefined?+d.a:null,b=d.b!==undefined?+d.b:null,W=460,H=180;
+ const lo=Math.min(m1,m2??m1)-3.2*sd,hi=Math.max(m1,m2??m1)+3.2*sd,X=x=>20+(x-lo)/(hi-lo)*(W-40),pdf=(x,m)=>Math.exp(-((x-m)**2)/(2*sd*sd)),Y=v=>H-30-v*(H-56);
+ const path=m=>{let p='';for(let i=0;i<=120;i++){const x=lo+(hi-lo)*i/120;p+=(i?'L':'M')+X(x).toFixed(1)+','+Y(pdf(x,m)).toFixed(1)}return p};
+ const sh=(m,u,v)=>{let p=`M${X(u)},${Y(0)}`;for(let i=0;i<=40;i++){const x=u+(v-u)*i/40;p+='L'+X(x).toFixed(1)+','+Y(pdf(x,m)).toFixed(1)}return p+`L${X(v)},${Y(0)}Z`};
+ let s='';if(a!==null)s+=`<path d="${sh(m1,a,b===null?hi:b)}" fill="#2E6DA4" fill-opacity=".16"/>`;
+ s+=`<path d="${path(m1)}" fill="none" stroke="#2E6DA4" stroke-width="2.4"/>`;
+ if(m2!==null)s+=`<path d="${path(m2)}" fill="none" stroke="#7d7d7d" stroke-width="2" stroke-dasharray="6 4"/>`;
+ s+=`<line x1="20" y1="${Y(0)}" x2="${W-20}" y2="${Y(0)}" stroke="currentColor" stroke-opacity=".5"/><line x1="${X(m1)}" y1="${Y(0)}" x2="${X(m1)}" y2="${Y(1)}" stroke="#2E6DA4" stroke-opacity=".6" stroke-dasharray="2 3"/><text x="${X(m1)}" y="${Y(1)-6}" text-anchor="middle" font-size="12" fill="#2E6DA4">均值 ${esc(m1)}</text>`;
+ [a,b].filter(x=>x!==null).forEach(x=>{s+=`<line x1="${X(x)}" y1="${Y(0)}" x2="${X(x)}" y2="26" stroke="currentColor" stroke-opacity=".6" stroke-dasharray="3 3"/><text x="${X(x)}" y="${H-10}" text-anchor="middle" font-size="12.5" fill="currentColor">${esc(x)}</text>`});
+ el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(d.cap||'正态分布')}">${s}</svg><div class="cap">${esc(d.cap||'')}</div>`}
+function barsSVG(c){const S=c.series||[],W=250,H=168,P=30,Y=y=>(H-14)/2-y*((H-14)/2-20)+4;let s='';
+ S.forEach((sr,si)=>{const nm=sr[0],v=sr[1],x0=si*(W+24),bw=(W-P-8)/Math.max(v.length,1);
+  s+=`<g transform="translate(${x0},0)"><text x="${P+(W-P)/2}" y="13" text-anchor="middle" font-size="13" font-weight="700" fill="#1F3A5F">${esc(nm)}</text>`;
+  [1,0.5,0,-0.5,-1].forEach(t=>{s+=`<line x1="${P}" y1="${Y(t)}" x2="${W}" y2="${Y(t)}" stroke="#e3e6ea"/><text x="${P-5}" y="${Y(t)+4}" text-anchor="end" font-size="10" fill="#5A5A5A">${t}</text>`});
+  s+=`<line x1="${P}" y1="${Y(0)}" x2="${W}" y2="${Y(0)}" stroke="#777"/>`;
+  if(c.band)[c.band,-c.band].forEach(b=>{s+=`<line x1="${P}" y1="${Y(b)}" x2="${W}" y2="${Y(b)}" stroke="#A33A2B" stroke-dasharray="4 3"/>`});
+  v.forEach((y,i)=>{const x=P+4+i*bw;s+=`<rect x="${(x+bw*0.2).toFixed(1)}" y="${Math.min(Y(0),Y(y)).toFixed(1)}" width="${(bw*0.6).toFixed(1)}" height="${Math.max(0.5,Math.abs(Y(y)-Y(0))).toFixed(1)}" fill="#2E6DA4"/><text x="${(x+bw*0.5).toFixed(1)}" y="${H}" text-anchor="middle" font-size="10" fill="#5A5A5A">${i+1}</text>`});
+  s+='</g>'});
+ return `<svg viewBox="-2 0 ${S.length*(W+24)} ${H+4}" role="img" aria-label="${esc(c.cap||'ACF / PACF')}">${s}</svg>`}
+function partHTML(pt,i,l,flat){const [k,c]=pt;let body;
+ if(k==='sym')body=`<table class="stab">${c.map(r=>`<tr><td>$${tx(r[0],l)}$</td><td>${tx(r[1],l)}</td><td>${tx(r[2]||'',l)}</td></tr>`).join('')}</table>`;
+ else if(k==='tbl')body=`<div class="rtabs">${c.show.map(t=>tblHTML(l,t)).join('')}</div>`;
+ else if(k==='read')body=`<ol class="readl">${c.map(x=>`<li>${tx(x,l)}</li>`).join('')}</ol>`;
+ else if(k==='hyp')body=`<table class="htab">${HYP.filter(h=>c[h[0]]).map(h=>`<tr><td>${h[1]}</td><td>${tx(c[h[0]],l)}</td></tr>`).join('')}</table>`;
+ else if(k==='bars')body=`<div class="bars">${barsSVG(c)}<div class="cap">${esc(c.cap||'')}</div></div>`;
+ else if(k==='try')body=`<div class="chk try${flat?' open':''}"><div class="q">${tx(c.q,l)}</div><p class="tm">建议用时 ${esc(c.time||'')}。先在纸上写完，再点“下一块”看讲解。</p>${c.hint?`${flat?'':'<button type="button" class="show">卡住了，看提示</button>'}<div class="a">${tx(c.hint,l)}</div>`:''}</div>`;
+ else if(k==='pts')body=`<div class="chk pts"><ol class="ptl">${c.map(x=>`<li><b class="m">[${esc(x[0])} 分]</b>${tx(x[1],l)}</li>`).join('')}</ol>${flat?'':'<div class="r"><button type="button" class="good" data-chk="ok">得分点基本都写到了 ✓</button><button type="button" class="bad" data-chk="bad">漏了要点 → 记入错题本</button></div>'}</div>`;
+ else if(k==='deep')body=`<div class="chk deep${flat?' open':''}"><p class="q"><b>${tx(c.t,l)}</b></p>${flat?'':'<button type="button" class="show">展开细讲</button>'}<div class="a">${tx(c.b,l)}</div></div>`;
+ else if(k==='chk')body=`<div class="chk"><p class="q">${esc(c.q)}</p><button type="button" class="show">想好了，看答案</button><div class="a">${esc(c.a)}</div>${flat?'':'<div class="r"><button type="button" class="good" data-chk="ok">我做对了 ✓</button><button type="button" class="bad" data-chk="bad">做错了 → 记入错题本</button></div>'}</div>`;
+ else if(k==='curve')body=`<div class="curve" data-m="${c.m}" data-sd="${c.sd}"${c.a!==undefined?` data-a="${c.a}"`:''}${c.b!==undefined?` data-b="${c.b}"`:''}${c.m2!==undefined?` data-m2="${c.m2}"`:''} data-cap="${esc(c.cap||'')}"></div>`;
+ else body=tx(c,l);
+ return `<div class="part k-${k}" data-i="${i}"><div class="lab"><span>${LAB[k]||''}</span>${flat?'':'<span class="pa"><button type="button" data-nb="fav" title="收藏这一块">☆ 收藏</button><button type="button" data-nb="wrong" title="记入错题本">＋错题本</button></span>'}</div><div class="pc">${body}</div></div>`}
+function renderStep(){
+ const l=L[pos.l],st=l.steps[pos.s];
+ $('crumb').textContent=`${l.ch} · ${l.t} · 第 ${pos.s+1}/${l.steps.length} 步`;
+ $('stitle').textContent=`第 ${pos.s+1} 步｜${st.t}`;$('stitle').classList.toggle('mock',!!l.q);
+ $('dots').innerHTML=l.steps.map((x,i)=>`<button type="button" data-s="${i}" class="${i===pos.s?'on':i<pos.s?'dn':''}" title="${esc(x.t)}" aria-label="第 ${i+1} 步：${esc(x.t)}">${i+1}</button>`).join('');
+ const nxi=nextIdx(),nx=nxi>=0?L[nxi]:null;
+ $('parts').innerHTML=st.p.map((pt,i)=>partHTML(pt,i,l)).join('')+
+  `<div class="done-card" id="donec"><b>这一课学完了 ✓</b><div>${nx?'下一课：'+esc(nx.t):'W01–W08 全部学完了。'}</div>${nx?'<button type="button" data-go="next">进入下一课</button>':''}<button type="button" data-go="quiz">让 Claude 换数字考我</button></div>`;
+ $('parts').querySelectorAll('.curve').forEach(drawCurve);
+ document.querySelectorAll('#qbox .qp').forEach(p=>p.classList.toggle('on',p.dataset.qp===st.qp));
+ const on=document.querySelector('#qbox .qp.on');if(on)on.scrollIntoView({block:'nearest'});
+ $('parts').scrollTop=0;typeset($('parts')).then(fit);markBoard();reveal();
+}
+const atEnd=()=>{const l=L[pos.l];return pos.s===l.steps.length-1&&pos.p===l.steps[pos.s].p.length-1};
+function reveal(){
+ const l=L[pos.l],st=l.steps[pos.s],ps=[...$('parts').querySelectorAll('.part')];
+ ps.forEach((e,i)=>{e.classList.toggle('show',i<=pos.p);e.classList.toggle('cur',i===pos.p)});requestAnimationFrame(fit);
+ const cur=ps[pos.p];if(cur&&pos.p>0)cur.scrollIntoView({block:'nearest',behavior:'smooth'});
+ $('subt').textContent=(st.p[pos.p]&&st.p[pos.p][2])||'';
+ const end=atEnd();$('donec').classList.toggle('on',end);if(end&&!done.has(l.id)){done.add(l.id);store.set('done',[...done]);pushState()}
+ $('nP').textContent=end?(nextIdx()>=0?'下一课 ▶':'学完了 ✓'):pos.p===st.p.length-1?'下一步 ▶':'下一块 ▶';
+ $('lprog').textContent=`已学完 ${done.size}/${L.length} 课`;
+ store.set('pos',{id:l.id,s:pos.s,p:pos.p,ts:pos.ts});
+}
+function go(li,s,p,quiet){$('bshow').hidden=true;li=Math.max(0,Math.min(L.length-1,li));const l=L[li];s=Math.max(0,Math.min(l.steps.length-1,s|0));p=Math.max(0,Math.min(l.steps[s].p.length-1,p|0));
+ const lc=li!==pos.l,sc=lc||s!==pos.s;pos={l:li,s,p,ts:quiet?pos.ts:Date.now()};if(lc)renderLesson();if(sc)renderStep();else reveal();if(!quiet)pushState()}
+function next(){const l=L[pos.l],st=l.steps[pos.s];
+ if(pos.p<st.p.length-1)go(pos.l,pos.s,pos.p+1);else if(pos.s<l.steps.length-1)go(pos.l,pos.s+1,0);else if(nextIdx()>=0)go(nextIdx(),0,0);else return false;return true}
+function prev(){if(pos.p>0)go(pos.l,pos.s,pos.p-1);else if(pos.s>0){const s=pos.s-1;go(pos.l,s,L[pos.l].steps[s].p.length-1)}else if(pos.l>0){const l=L[pos.l-1];go(pos.l-1,l.steps.length-1,l.steps[l.steps.length-1].p.length-1)}}
+const nav=f=>{const was=playing;stop();f();if(was)play()};
+$('nP').onclick=()=>nav(()=>{if(atEnd()&&nextIdx()<0){toast(tocMode==='plan'?'两天计划全部学完了 ✓':'W01–W08 都学完了');return}next()});
+$('pP').onclick=()=>nav(prev);
+$('nS').onclick=()=>nav(()=>{const l=L[pos.l];if(pos.s<l.steps.length-1)go(pos.l,pos.s+1,0);else if(L[pos.l+1])go(pos.l+1,0,0)});
+$('pS').onclick=()=>nav(()=>{if(pos.s>0)go(pos.l,pos.s-1,0);else if(pos.l>0)go(pos.l-1,0,0)});
+$('all').onclick=()=>nav(()=>go(pos.l,pos.s,L[pos.l].steps[pos.s].p.length-1));
+$('dots').onclick=e=>{const b=e.target.closest('button[data-s]');if(b)nav(()=>go(pos.l,+b.dataset.s,0))};
+$('parts').onclick=e=>{const nbb=e.target.closest('[data-nb]');if(nbb){const p=+nbb.closest('.part').dataset.i;if(nbb.dataset.nb==='fav')toggleFavBlock(p);else{const id=blockId('wb',pos.l,pos.s,p),w=NB.get(id);if(w&&w.st!=='done')openNB('wrong',id);else addWrongBlock(p,'block')}return}
+ const cr=e.target.closest('[data-chk]');if(cr){const p=+cr.closest('.part').dataset.i,id=blockId('wb',pos.l,pos.s,p);if(cr.dataset.chk==='bad')addWrongBlock(p,'chk');else if(NB.has(id))review(id,true);else toast('做对了 ✓');return}
+ const c=e.target.closest('.chk button.show');if(c){c.closest('.chk').classList.add('open');typeset(c.closest('.chk'));return}
+ const g=e.target.closest('[data-go]');if(!g)return;if(g.dataset.go==='next')nav(()=>{const n=nextIdx();if(n>=0)go(n,0,0)});else{view('chat');ask('这一课学完了。按这一课的方法，换一组数字出一道题考我（只给题，不给答案）。','这课学完了，考我一道')}};
+$('lsel').innerHTML=[...new Set(L.map(l=>l.ch))].map(ch=>`<optgroup label="${esc(ch)}">`+L.filter(l=>l.ch===ch).map(l=>`<option value="${esc(l.id)}">${esc(l.t)}</option>`).join('')+'</optgroup>').join('');
+$('lsel').onchange=e=>nav(()=>go(lidx(e.target.value),0,0));
+
+/* ---------- table of contents ---------- */
+let tocMode=store.get('tocm','plan');
+const PLANG=[['d1am','第 1 天上午 · 回归卡 + 习题','对应讲义 R1–R6。每周学完就做这一周的“习题”课（Tutorial 原题，有官方解答）：先做 ★ 必做题，选做题有空再做。'],['d1pm','第 1 天下午 · 用 Mock Q1 练','先在“先自己做”那一块限时写完，再往下看讲解和得分点；然后 W04（含习题）和上年 Q1。'],['d2am','第 2 天上午 · 时间序列从零学','没上过课先看“第 0 课 · 全景”，再按顺序学；和《时间序列零基础入门》第 0–7 课一一对应。每周学完马上做这一周的“习题”课（Tutorial 5–8、S8 原题）。'],['d2pm','第 2 天下午 · 用 Mock Q2、Q3 练','同样先做再看；然后上年 Q2、Q3（协整只在上年卷出现）。'],['d2ev','第 2 天晚上 · 全卷限时模拟','2 小时把 Mock 三题完整做一遍，再对照得分点打分。']];
+function planList(){return L.map((l,i)=>({l,i})).filter(x=>x.l.plan).sort((a,b)=>PLANG.findIndex(g=>g[0]===a.l.plan)-PLANG.findIndex(g=>g[0]===b.l.plan)||a.l.po-b.l.po)}
+function nextIdx(){if(tocMode==='plan'){const pl=planList(),k=pl.findIndex(x=>x.i===pos.l);if(k>=0)return k+1<pl.length?pl[k+1].i:-1}return pos.l+1<L.length?pos.l+1:-1}
+const tocLi=(l,i,pre)=>`<button class="li${i===pos.l?' cur':''}" data-l="${i}"><span>${pre||''}${esc(l.t)} · ${l.steps.length} 步${(()=>{const n=[...NB.values()].filter(x=>x.id.startsWith('w')&&x.lid===l.id&&x.st!=='done').length;return n?`<span class="wrn">错题 ${n}</span>`:''})()}</span><span class="ok">${done.has(l.id)?'✓ 学完':''}</span></button>`;
+function renderToc(){const head='<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">目录</b><button class="li" style="width:auto" id="tocx">关闭</button></div>'+
+ `<div class="mode"><button type="button" data-m="plan" class="${tocMode==='plan'?'on':''}">两天计划</button><button type="button" data-m="wk" class="${tocMode==='wk'?'on':''}">按周学习</button><button type="button" data-m="paper" class="${tocMode==='paper'?'on':''}">按试卷选题</button></div>`;
+ if(tocMode==='plan'){const pl=planList();
+  $('tocp').innerHTML=head+'<p class="hint" style="margin-top:6px">两天读完的顺序，和《两天冲刺讲义》的时间表一致。每周有一课“习题”（Tutorial 1–8 和课件练习，每步一道题，★ 为必做；也可以打印《FE 课程习题册》在纸上做）。真题课每一问开头都有“先自己做”：在纸上写完再往下点；“细讲”块默认收起，想深入再展开。在这个视图里，学完一课点“进入下一课”会按这个顺序走。</p>'+
+   PLANG.map(g=>`<h4>${esc(g[1])}</h4><p class="hint" style="margin:0 0 4px">${esc(g[2])}</p>`+pl.filter(x=>x.l.plan===g[0]).map(x=>tocLi(x.l,x.i)).join('')).join('');return}
+ if(tocMode==='paper'){
+  $('tocp').innerHTML=head+'<p class="hint" style="margin-top:6px">按试卷和题号选题。本届 Mock 和上年真卷都有官方解答，每一问末尾的“官方解答”框是原文要点，白板在此基础上展开成完整英文答案。最后一组是课程习题（Tutorial 1–8、课件练习、S8），按周排列。图表和公式请回原 PDF 核对。</p>'+
+   [['mock','本届 Mock · 26_FE_Mock_Exam.pdf（官方解答 26_FE_Mock_Exam_SOL.pdf）'],['e25','上年真卷 · 25 Fintech FE Exam.pdf（官方解答 25 Fintech FE Exam Solutions.pdf）']].map(([ex,name])=>`<h4>${esc(name)}</h4>`+
+    L.map((l,i)=>({l,i})).filter(x=>x.l.paper&&x.l.paper.ex===ex).sort((a,b)=>(a.l.paper.q+a.l.paper.sub).localeCompare(b.l.paper.q+b.l.paper.sub)).map(x=>tocLi(x.l,x.i,`${esc(x.l.paper.q)} ${esc(x.l.paper.sub)} · ${esc(x.l.paper.marks)} · ${esc(x.l.q?x.l.q.page:'')}｜`)).join('')).join('')+
+   '<h4>课程习题 · Tutorial 1–8、课件练习与 S8（大多有官方解答）</h4>'+L.map((l,i)=>({l,i})).filter(x=>x.l.drill).map(x=>tocLi(x.l,x.i,`W0${x.l.wk}｜`)).join('');return}
+ $('tocp').innerHTML=head+'<p class="hint" style="margin-top:6px">建议从上往下学：先做开篇的 Mock Q1，再按周学，每周先学“基础”课，再做同一周的真题和“习题”。进度会自动保存。</p>'+
+ [...new Set(L.map(l=>l.ch))].map(ch=>`<h4>${esc(ch)}</h4>`+L.map((l,i)=>l.ch!==ch?'':tocLi(l,i)).join('')).join('')}
+$('tocb').onclick=()=>{renderToc();$('toc').classList.add('on')};
+$('toc').onclick=e=>{const mb=e.target.closest('button[data-m]');if(mb){tocMode=mb.dataset.m;store.set('tocm',tocMode);renderToc();return}const b=e.target.closest('button[data-l]');if(b){nav(()=>go(+b.dataset.l,0,0));view('board')}if(b||e.target.id==='toc'||e.target.id==='tocx')$('toc').classList.remove('on')};
+
+/* ---------- collapsible panels, font size, the board as a big screen ---------- */
+const UI=Object.assign({ci:false,cb:false,cc:false,fz:1,wi:280,wc:360},store.get('ui',{}));
+const PK={info:'ci',board:'cb',chat:'cc'};
+const GUT=12,MINB=340;
+function inner(){const g=$('grid'),cs=getComputedStyle(g);return g.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)}
+function clampW(){const W=innerWidth,wide=W>1200,av=inner()-2*GUT;
+ UI.wi=Math.max(200,Math.min(560,UI.wi|0||280));UI.wc=Math.max(280,Math.min(900,UI.wc|0||360));
+ if(!UI.cb){const used=(wide&&!UI.ci?UI.wi:44)+(UI.cc?44:UI.wc);if(av-used<MINB){let over=MINB-(av-used);
+  if(!UI.cc){const d=Math.min(over,UI.wc-280);UI.wc-=d;over-=d}if(over>0&&wide&&!UI.ci){UI.wi=Math.max(200,UI.wi-over)}}}}
+function cols(){const W=innerWidth,wide=W>1200,mid=W>860&&!wide;if(!wide&&!mid)return'';
+ const b=UI.cb?'44px':'minmax(0,1fr)',c=UI.cc?'44px':UI.cb?'minmax(0,1fr)':UI.wc+'px';
+ if(mid)return`${b} ${GUT}px ${c}`;
+ const i=UI.ci?'44px':(UI.cb&&UI.cc)?'minmax(0,1fr)':UI.wi+'px';return`${i} ${GUT}px ${b} ${GUT}px ${c}`}
+function layout(){const g=$('grid'),W=innerWidth,wide=W>1200,mid=W>860&&!wide;
+ if(mid&&UI.cb&&UI.cc)UI.cc=false;
+ ['ci','cb','cc'].forEach(k=>g.classList.toggle(k,!!UI[k]));
+ clampW();g.style.gridTemplateColumns=cols();
+ $('g1').classList.toggle('off',UI.ci||(UI.cb&&UI.cc));$('g2').classList.toggle('off',UI.cc||UI.cb);g.style.height=W>860?`calc(100vh - ${Math.round(g.offsetTop)+2}px)`:'';
+ document.querySelectorAll('#lay button').forEach(b=>b.setAttribute('aria-pressed',!UI[PK[b.dataset.t]]));
+ $('board').style.setProperty('--fz',UI.fz);$('fs').textContent='字号 '+Math.round(UI.fz*100)+'%';
+ store.set('ui',UI);requestAnimationFrame(()=>{fit();fitChat()})}
+function setOpen(p,open){const k=PK[p];if(!open){const W=innerWidth,others=(W>1200?['ci','cb','cc']:['cb','cc']).filter(x=>x!==k);if(others.every(x=>UI[x])){toast('至少留一栏');return}}UI[k]=!open;layout()}
+document.addEventListener('click',e=>{const f=e.target.closest('[data-fold]');if(f){setOpen(f.dataset.fold,false);return}const o=e.target.closest('[data-open]');if(o){setOpen(o.dataset.open,true);return}
+ const t=e.target.closest('#lay button');if(t)setOpen(t.dataset.t,!!UI[PK[t.dataset.t]])});
+/* drag the gutters, like resizing a Mac window; double-click resets; arrow keys nudge */
+function gutterDrag(id,key){const el=$(id);let x0=0,w0=0;
+ const move=e=>{const d=e.clientX-x0;UI[key]=key==='wi'?w0+d:w0-d;clampW();$('grid').style.gridTemplateColumns=cols()};
+ const up=()=>{el.classList.remove('drag');document.body.classList.remove('dragging');removeEventListener('pointermove',move);removeEventListener('pointerup',up);layout()};
+ el.addEventListener('pointerdown',e=>{if(el.classList.contains('off')||e.button!==0)return;e.preventDefault();x0=e.clientX;w0=UI[key];el.classList.add('drag');document.body.classList.add('dragging');addEventListener('pointermove',move);addEventListener('pointerup',up)});
+ el.addEventListener('dblclick',()=>{if(el.classList.contains('off'))return;UI[key]=key==='wi'?280:360;layout()});
+ el.addEventListener('keydown',e=>{if(el.classList.contains('off'))return;const s=e.shiftKey?60:20;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();const dir=e.key==='ArrowRight'?1:-1;UI[key]+=key==='wi'?dir*s:-dir*s;layout()}})}
+gutterDrag('g1','wi');gutterDrag('g2','wc');
+$('fs').onclick=()=>{UI.fz=UI.fz>=1.3?1:Math.round((UI.fz+0.15)*100)/100;layout()};
+function showOnBoard(title,sub,html){stop();if(UI.cb){UI.cb=false;layout()}view('board');$('bstitle').textContent=title;$('bssub').textContent=sub||'';$('bsbody').innerHTML=html;$('bshow').hidden=false;$('bsbody').scrollTop=0;
+ typeset($('bsbody')).then(()=>fitIn('#bsbody mjx-container[display="true"]',0.6,8))}
+$('bsx').onclick=()=>{$('bshow').hidden=true;requestAnimationFrame(fit)};
+$('qbox').addEventListener('click',e=>{if(!e.target.closest('#qboard'))return;const l=L[pos.l],st=l.steps[pos.s];
+ showOnBoard(l.q.title+' · '+l.q.marks,'英文原题 · '+l.q.file+' '+l.q.page+(st.qp?'，当前在 ('+st.qp+') 问':''),qHTML(l,st.qp,false))});
+
+/* ---------- views on narrow screens ---------- */
+function view(v){const g=$('grid');if(v==='info'&&g.dataset.v==='info')v='board';g.dataset.v=v;document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))}
+$('seg').onclick=e=>{const b=e.target.closest('button[data-v]');if(b)view(b.dataset.v)};
+
+/* ---------- narration ---------- */
+let playing=false,runId=0,tts=null,ttsTried=false,voiceOn=true,rate=1;
+const sleep=(ms,id)=>new Promise(r=>{const t0=Date.now();const tick=()=>{if(id!==runId||Date.now()-t0>=ms)r();else setTimeout(tick,100)};tick()});
+async function say(text,id){if(!text)return sleep(1500,id);
+ if(voiceOn&&tts){try{await tts.speak(text,{rate,language:'zh-CN'});return}catch(e){if(id!==runId)return;if(e&&e.code==='not_granted'){tts=null;$('voice').textContent='配音：不可用'}}}
+ await sleep(Math.max(2600,text.length*240/rate),id)}
+async function play(){if(playing)return;playing=true;$('play').textContent='暂停';$('board').classList.add('playing');
+ if(!ttsTried){ttsTried=true;tts=await use('tts');if(!tts)$('voice').textContent='配音：不可用（字幕模式）'}
+ const id=++runId;reveal();
+ while(playing&&id===runId){const st=L[pos.l].steps[pos.s];await say(st.p[pos.p][2],id);if(!playing||id!==runId)return;
+  await sleep(pos.p===st.p.length-1?1200:500,id);if(!playing||id!==runId)return;
+  if(atEnd()){stop();toast('这一课讲完了');break}next()}}
+function stop(){playing=false;runId++;$('play').textContent='播放';$('board').classList.remove('playing');if(tts)try{tts.stop()}catch(e){}}
+$('play').onclick=()=>playing?stop():play();
+$('rate').onchange=e=>{rate=+e.target.value;if(tts&&tts.setRate)try{tts.setRate(rate)}catch(err){}};
+$('voice').onclick=()=>{voiceOn=!voiceOn;$('voice').textContent='配音：'+(voiceOn?'开':'关');$('voice').setAttribute('aria-pressed',voiceOn);if(!voiceOn&&tts)try{tts.stop()}catch(e){}};
+$('huh').onclick=()=>{stop();view('chat');const k=L[pos.l].steps[pos.s].p[pos.p][0];ask('“'+(LAB[k]||'这一块')+'”这一块我没看懂。换一种更直白的说法讲，按“公式 → 每个符号是什么 → 代入本题数字”的顺序。','这块没懂：'+(LAB[k]||''))};
+
+/* ---------- plain text of the board, for Claude ---------- */
+function partPlain(pt,l){const [k,c]=pt;
+ if(k==='sym')return c.map(r=>`${txPlain(r[0],l)}：${plain(txPlain(r[1],l))}（${plain(txPlain(r[2]||'',l))}）`).join('；');
+ if(k==='tbl')return c.show.map(t=>tblPlain(l,t)).join('\n');
+ if(k==='read')return c.map(x=>plain(txPlain(x,l))).join('；');
+ if(k==='hyp')return HYP.filter(h=>c[h[0]]).map(h=>h[1]+'：'+plain(txPlain(c[h[0]],l))).join('；');
+ if(k==='bars')return (c.cap||'')+'：'+(c.series||[]).map(s=>s[0]+' '+s[1].join(', ')).join('；');
+ if(k==='try')return `先自己做（建议 ${c.time||''}）：${plain(txPlain(c.q,l))}${c.hint?'　提示：'+plain(txPlain(c.hint,l)):''}`;
+ if(k==='pts')return c.map(x=>`[${x[0]} 分] ${plain(txPlain(x[1],l))}`).join('；');
+ if(k==='deep')return `${plain(txPlain(c.t,l))}：${plain(txPlain(c.b,l))}`;
+ if(k==='chk')return `题：${c.q}　答案：${c.a}`;if(k==='curve')return c.cap||'';
+ return plain(txPlain(c,l))}
+function boardText(li,si){const l=L[li],st=l.steps[si];return `${l.ch}｜${l.t}｜第 ${si+1} 步「${st.t}」（对照 ${l.src}）\n`+st.p.map(pt=>`[${LAB[pt[0]]}] ${partPlain(pt,l)}`).join('\n')}
+function ctx(){const l=L[pos.l],st=l.steps[pos.s];
+ const known=(l.known||[]).map(k=>`${txPlain(k.y,l)} = ${txPlain(k.v,l)}（${k.zh}${k.at?'；读自：'+k.at:''}）`).join('；');
+ const q=l.q?`\n【原题 ${l.q.title}，${l.q.file} ${l.q.page}，${l.q.marks}${l.paper?'，'+(l.paper.off?'有官方解答':'没有官方解答，板书答案是推导的'):''}】\n`+Object.entries(l.q.parts).map(([k,v])=>(k?'('+k+') ':'')+plain(v)).join('\n')+(l.tables?'\n【原表】\n'+Object.keys(l.tables).map(t=>tblPlain(l,t)).join('\n'):''):'';
+ const parts=st.p.map((pt,i)=>`[${LAB[pt[0]]}${i===pos.p?'·学生正停在这一块':i>pos.p?'·还没显示':''}] ${partPlain(pt,l)}`).join('\n');
+ return (`【学生正在看】学习板第 ${flatNo()} 步 [[Board ${flatNo()}]]：${l.ch}｜${l.t}｜第 ${pos.s+1}/${l.steps.length} 步「${st.t}」（对照 ${l.src}）${q}\n【已知量】${known}\n【这一步的板书】\n${parts}`).slice(0,9000)}
+
+/* ---------- course materials: slides, PS, Mocks, formula sheet, handout, this courseware, uploads ---------- */
+let MAT=null,matP=null;const UP=[];
+const DOCL={'W1-intro':'W1 导论','W1-slides':'W1 课件','W2-slides':'W2 课件','W2-sol':'W2 练习解答','W3-slides':'W3 课件','W4a-slides':'W4a 重抽样','W4a-sol':'W4a 解答','W4b-slides':'W4b 变量选择','W4-guest':'W4 客座课','W5-slides':'W5 ARMA','W5-guest':'W5 客座课','W6-slides':'W6 单位根','W7a-slides':'W7a 协整','W7b-slides':'W7b Johansen','W7-old':'W7 旧讲义','W7-pairs':'W7 配对交易','W7-R7':'W7 R7 例子','W8-slides':'W8 GARCH','W8-S8':'W8 练习','W8-S8sol':'W8 练习解答','Mock-Q':'Mock 题目','Mock-sol':'Mock 官方解答','Exam25':'2025 真卷','Exam25-sol':'2025 真卷官方解答','Syllabus':'大纲','Notes':'录像笔记','ExamNotes':'期末考试笔记','Handout':'两天冲刺讲义','HandoutFull':'一本通完整版','TSZero':'时间序列零基础入门','Drills':'课程习题册'};
+function docLabel(id){let m;id=String(id||'');if(/^board$/i.test(id))return'学习板';if(m=id.match(/^U(\d+)$/))return'附件 '+m[1];const d=MAT&&findDoc(id);return DOCL[d?d.id:id]||id}
+function loadMat(){if(!matP)matP=fetch('materials.json').then(r=>{if(!r.ok)throw new Error('http');return r.json()}).then(a=>{
+  const course={id:'Board',title:'学习板（就是这个页面的讲解，按“第几步”编号）',pages:FLAT.map(x=>boardText(x.l,x.s))};
+  MAT=[...a,course];MAT.forEach(d=>{d.low=d.pages.map(p=>p.toLowerCase())});return MAT}).catch(()=>{matP=null;return null});return matP}
+const allDocs=()=>[...(MAT||[]),...UP];
+const norm=s=>String(s||'').toLowerCase().replace(/solutions?/g,'sol').replace(/questions?/g,'q').replace(/problemsets?/g,'ps').replace(/slide$/,'slides').replace(/[^a-z0-9]/g,'');
+function findDoc(id){const k=norm(id);if(!k)return null;return allDocs().find(d=>norm(d.id)===k)||(k.length>=3?allDocs().find(d=>norm(d.id).startsWith(k)):null)}
+const STOP=new Set('the a an of and or to in on for is are be by with at as from this that it its we our you your what how why which into than then there their can will does do not no'.split(' '));
+function terms(q){q=String(q||'').toLowerCase();const t=new Set();
+ (q.match(/[a-z0-9][a-z0-9.'’-]*/g)||[]).forEach(w=>{w=w.replace(/[.'’-]+$/,'');if(w.length>1&&!STOP.has(w))t.add(w.length>5?w.replace(/(ing|ed|es|s)$/,''):w)});
+ (q.match(/[㐀-鿿]+/g)||[]).forEach(r=>{if(r.length===1)t.add(r);for(let i=0;i<r.length-1;i++)t.add(r.slice(i,i+2))});
+ (q.match(/[α-ωϑψµΦ∆]/g)||[]).forEach(c=>t.add(c));
+ return[...t].slice(0,16)}
+function count(h,t){let n=0,i=0;while((i=h.indexOf(t,i))>=0&&n<50){n++;i+=t.length}return n}
+function search(q,scope,lim,re){
+ const sc=String(scope||'').trim(),ds=allDocs().filter(d=>(!sc||norm(d.id).includes(norm(sc))||d.id.toLowerCase().includes(sc.toLowerCase()))&&(!re||re.test(d.id)));
+ const T=terms(q);if(!T.length)return[];
+ const pages=[];ds.forEach(d=>(d.low||(d.low=d.pages.map(p=>p.toLowerCase()))).forEach((p,i)=>pages.push({d,i,p})));
+ const N=pages.length,idf={};T.forEach(t=>{let df=0;pages.forEach(x=>{if(x.p.includes(t))df++});idf[t]=Math.log(1+N/(1+df))});
+ const ph=String(q).toLowerCase().trim();
+ return pages.map(x=>{let s=0,best=null,bi=-1;T.forEach(t=>{const c=count(x.p,t);if(c){s+=idf[t]*(1+Math.log(c));if(best===null||idf[t]>idf[best]){best=t;bi=x.p.indexOf(t)}}});
+   if(ph.length>4&&x.p.includes(ph))s+=4;return{x,s,bi}}).filter(h=>h.s>0).sort((a,b)=>b.s-a.s).slice(0,lim||8)
+  .map(h=>{const raw=h.x.d.pages[h.x.i],a=Math.max(0,h.bi-120);return{doc:h.x.d.id,page:h.x.i+1,snippet:(a?'…':'')+raw.slice(a,a+320).replace(/\s+/g,' ')+'…'}})}
+const enc=new TextEncoder();
+function readPages(doc,from,to){const d=findDoc(doc);if(!d)throw new Error('没有这份资料：'+doc+'。可用的 doc：'+allDocs().map(x=>x.id).join(', '));
+ const n=d.pages.length,a=Math.max(1,Math.min(n,Math.round(+from)||1)),b=Math.max(a,Math.min(n,Math.round(+to)||a)),out=[];let bytes=0;
+ for(let p=a;p<=b;p++){let t=d.pages[p-1];if(t.length>8000)t=t.slice(0,8000)+'…（本页截断）';const sz=enc.encode(t).length;
+  if(out.length&&bytes+sz>20000)return{doc:d.id,title:d.title,total_pages:n,pages:out,note:`内容太长，只返回到 p${p-1}；需要的话再从 p${p} 读`};
+  out.push({page:p,text:t});bytes+=sz}
+ return{doc:d.id,title:d.title,total_pages:n,pages:out}}
+
+/* ---------- calculator Claude can call (no eval: a small parser) ---------- */
+function Phi(x){const z=Math.abs(x);let c;if(z>37)c=0;else{const E=Math.exp(-z*z/2);if(z<7.07106781186547){let b=3.52624965998911e-02*z+0.700383064443688;b=b*z+6.37396220353165;b=b*z+33.912866078383;b=b*z+112.079291497871;b=b*z+221.213596169931;b=b*z+220.206867912376;c=E*b;b=8.83883476483184e-02*z+1.75566716318264;b=b*z+16.064177579207;b=b*z+86.7807322029461;b=b*z+296.564248779674;b=b*z+637.333633378831;b=b*z+793.826512519948;b=b*z+440.413735824752;c=c/b}else{let b=z+0.65;b=z+4/b;b=z+3/b;b=z+2/b;b=z+1/b;c=E/b/2.506628274631}}return x>0?1-c:c}
+function invPhi(p){if(!(p>0&&p<1))throw new Error('invPhi 需要 0<p<1');
+ const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],
+  c=[-0.007784894002430293,-0.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],d=[0.007784695709041462,0.3224671290700398,2.445134137142996,3.754408661907416];
+ let q,r,x;if(p<0.02425){q=Math.sqrt(-2*Math.log(p));x=(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+ else if(p<=0.97575){q=p-0.5;r=q*q;x=(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1)}
+ else{q=Math.sqrt(-2*Math.log(1-p));x=-(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+ const e=Phi(x)-p,u=e*Math.sqrt(2*Math.PI)*Math.exp(x*x/2);return x-u/(1+x*u/2)}
+function lgam(x){const c=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];if(x<0.5)return Math.log(Math.PI/Math.sin(Math.PI*x))-lgam(1-x);x-=1;let a=c[0];const t=x+7.5;for(let i=1;i<9;i++)a+=c[i]/(x+i);return 0.5*Math.log(2*Math.PI)+(x+0.5)*Math.log(t)-t+Math.log(a)}
+function betacf(a,b,x){const T=1e-30,qab=a+b,qap=a+1,qam=a-1;let c=1,d=1-qab*x/qap;if(Math.abs(d)<T)d=T;d=1/d;let h=d;
+ for(let m=1;m<=400;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<T)d=T;c=1+aa/c;if(Math.abs(c)<T)c=T;d=1/d;h*=d*c;
+  aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<T)d=T;c=1+aa/c;if(Math.abs(c)<T)c=T;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<3e-15)break}return h}
+function ibeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgam(a+b)-lgam(a)-lgam(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b}
+function gammp(a,x){if(x<=0)return 0;if(x<a+1){let ap=a,s=1/a,d=s;for(let n=0;n<1000;n++){ap++;d*=x/ap;s+=d;if(Math.abs(d)<Math.abs(s)*3e-15)break}return s*Math.exp(-x+a*Math.log(x)-lgam(a))}
+ let b=x+1-a,c=1e300,d=1/b,h=d;for(let i=1;i<1000;i++){const an=-i*(i-a);b+=2;d=an*d+b;if(Math.abs(d)<1e-300)d=1e-300;c=b+an/c;if(Math.abs(c)<1e-300)c=1e-300;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<3e-15)break}return 1-Math.exp(-x+a*Math.log(x)-lgam(a))*h}
+const tcdf=(t,v)=>{const p=0.5*ibeta(v/(v+t*t),v/2,0.5);return t>0?1-p:p},Fcdf=(x,a,b)=>x<=0?0:ibeta(a*x/(a*x+b),a/2,b/2),chi2cdf=(x,k)=>gammp(k/2,x/2);
+function invc(f,p,hi){let lo=0;for(let i=0;i<200;i++){const m=(lo+hi)/2;if(f(m)<p)lo=m;else hi=m}return(lo+hi)/2}
+const isM=a=>Array.isArray(a)&&Array.isArray(a[0]);
+function gauss(A,B){const n=A.length;if(!isM(A)||A.some(r=>r.length!==n))throw new Error('需要方阵');
+ const m=B[0].length,M=A.map((r,i)=>[...r.map(Number),...B[i].map(Number)]);let det=1;
+ for(let k=0;k<n;k++){let p=k;for(let i=k+1;i<n;i++)if(Math.abs(M[i][k])>Math.abs(M[p][k]))p=i;
+  if(Math.abs(M[p][k])<1e-13)return{X:null,det:0};
+  if(p!==k){[M[p],M[k]]=[M[k],M[p]];det=-det}det*=M[k][k];
+  for(let i=0;i<n;i++)if(i!==k){const f=M[i][k]/M[k][k];if(f)for(let j=k;j<n+m;j++)M[i][j]-=f*M[k][j]}}
+ return{X:M.map((r,i)=>r.slice(n).map(v=>v/M[i][i])),det}}
+const mdet=A=>gauss(A,A.map(()=>[0])).det;
+const minv=A=>{const r=gauss(A,A.map((_,i)=>A.map((_,j)=>i===j?1:0)));if(!r.X)throw new Error('矩阵不可逆（det=0）');return r.X};
+const msolve=(A,b)=>{const col=!isM(b),r=gauss(A,col?b.map(v=>[v]):b);if(!r.X)throw new Error('没有唯一解（det=0）；可以先用 rank() 看秩');return col?r.X.map(x=>x[0]):r.X};
+const mtr=A=>isM(A)?A[0].map((_,j)=>A.map(r=>r[j])):A.map(v=>[v]);
+function mmul(A,B){const a1=!isM(A),b1=!isM(B),X=a1?[A]:A,Y=b1?B.map(v=>[v]):B;if(X[0].length!==Y.length)throw new Error('矩阵维数不匹配');
+ const R=X.map(r=>Y[0].map((_,j)=>r.reduce((s,v,k)=>s+v*Y[k][j],0)));return b1?(a1?R[0][0]:R.map(r=>r[0])):(a1?R[0]:R)}
+function mrank(A){const M=(isM(A)?A:[A]).map(r=>r.map(Number)),n=M.length,m=M[0].length;let rk=0;
+ for(let c=0;c<m&&rk<n;c++){let p=rk;for(let i=rk+1;i<n;i++)if(Math.abs(M[i][c])>Math.abs(M[p][c]))p=i;if(Math.abs(M[p][c])<1e-10)continue;[M[p],M[rk]]=[M[rk],M[p]];
+  for(let i=0;i<n;i++)if(i!==rk){const f=M[i][c]/M[rk][c];for(let j=c;j<m;j++)M[i][j]-=f*M[rk][j]}rk++}return rk}
+const el=f=>function g(x,...r){return Array.isArray(x)?x.map(v=>g(v,...r)):f(x,...r)};
+const flat=a=>Array.isArray(a)?a.flat(Infinity):[a];
+const choose=(n,k)=>{let r=1;for(let j=1;j<=k;j++)r=r*(n-k+j)/j;return Math.round(r)};
+const FN={exp:el(Math.exp),ln:el(Math.log),log:el(Math.log),log10:el(Math.log10),log2:el(Math.log2),sqrt:el(Math.sqrt),abs:el(Math.abs),floor:el(Math.floor),ceil:el(Math.ceil),sin:el(Math.sin),cos:el(Math.cos),
+ pow:Math.pow,round:el((x,d)=>{const k=10**(d||0);return Math.round(x*k)/k}),
+ min:(...a)=>Math.min(...a.flatMap(flat)),max:(...a)=>Math.max(...a.flatMap(flat)),sum:(...a)=>a.flatMap(flat).reduce((s,x)=>s+x,0),
+ mean:(...a)=>{const f=a.flatMap(flat);return f.reduce((s,x)=>s+x,0)/f.length},
+ Phi:el(Phi),N:el(Phi),normcdf:el(Phi),invPhi:el(invPhi),norminv:el(invPhi),phi:el(x=>Math.exp(-x*x/2)/Math.sqrt(2*Math.PI)),normpdf:el(x=>Math.exp(-x*x/2)/Math.sqrt(2*Math.PI)),
+ det:mdet,inv:minv,solve:msolve,T:mtr,transpose:mtr,mul:mmul,matmul:mmul,dot:mmul,rank:mrank,choose,C:choose,
+ fact:n=>{let r=1;for(let j=2;j<=n;j++)r*=j;return r},len:a=>a.length,
+ tcdf:(t,v)=>tcdf(t,v),Fcdf:(x,a,b)=>Fcdf(x,a,b),chi2cdf:(x,k)=>chi2cdf(x,k),
+ tcrit:(v,a)=>invc(x=>tcdf(x,v),1-(a||0.05)/2,1e4),Fcrit:(a,b,al)=>invc(x=>Fcdf(x,a,b),1-(al||0.05),1e5),chi2crit:(k,a)=>invc(x=>chi2cdf(x,k),1-(a||0.05),1e5),
+ pt:(t,v)=>2*(1-tcdf(Math.abs(t),v)),pF:(F,a,b)=>1-Fcdf(F,a,b),pchi2:(x,k)=>1-chi2cdf(x,k)};
+const fmt=v=>Array.isArray(v)?'['+v.map(fmt).join(', ')+']':typeof v!=='number'?String(v):Number.isInteger(v)&&Math.abs(v)<1e15?String(v):v!==0&&(Math.abs(v)<1e-4||Math.abs(v)>=1e10)?v.toPrecision(8):String(+v.toPrecision(10));
+function calc(code){
+ code=String(code||'').replace(/[−–]/g,'-').replace(/×/g,'*').replace(/÷/g,'/').replace(/π/g,'pi').replace(/Φ/g,'Phi').replace(/\n/g,';');
+ if(code.length>4000)throw new Error('表达式太长');
+ const re=/\s*(?:(\d+\.?\d*(?:[eE][+-]?\d+)?|\.\d+(?:[eE][+-]?\d+)?)|([A-Za-z_][A-Za-z_0-9]*)|(\*\*|[-+*/^(),;=\[\]]))/y,tk=[];
+ while(re.lastIndex<code.length){const at=re.lastIndex,m=re.exec(code);if(!m){if(/^\s*$/.test(code.slice(at)))break;throw new Error('看不懂这里：'+code.slice(at,at+12))}
+  tk.push(m[1]!==undefined?{t:'n',v:parseFloat(m[1])}:m[2]!==undefined?{t:'i',v:m[2]}:{t:'o',v:m[3]==='**'?'^':m[3]})}
+ let i=0;const V=Object.assign(Object.create(null),{pi:Math.PI,e:Math.E});
+ const eat=v=>{if(tk[i]&&tk[i].t==='o'&&tk[i].v===v){i++;return true}return false},need=v=>{if(!eat(v))throw new Error('缺少 '+v)};
+ const bin=(f,a,b)=>{const A=Array.isArray(a),B=Array.isArray(b);if(A&&B){if(a.length!==b.length)throw new Error('长度不同的数组不能逐项运算');return a.map((x,k)=>bin(f,x,b[k]))}
+  return A?a.map(x=>bin(f,x,b)):B?b.map(y=>bin(f,a,y)):f(a,b)};
+ function prim(){const t=tk[i++];if(!t)throw new Error('表达式不完整');if(t.t==='n')return t.v;
+  if(t.t==='i'){if(eat('(')){const fn=FN[t.v]||FN[t.v.toLowerCase()];if(!fn)throw new Error('没有这个函数：'+t.v);const args=[];if(!eat(')')){do args.push(expr());while(eat(','));need(')')}return fn(...args)}
+   if(t.v in V)return V[t.v];throw new Error('没定义：'+t.v)}
+  if(t.v==='('){const v=expr();need(')');return v}
+  if(t.v==='['){const a=[];if(!eat(']')){do a.push(expr());while(eat(','));need(']')}return a}
+  throw new Error('多余的符号：'+t.v)}
+ function pw(){const b=prim();return eat('^')?bin(Math.pow,b,un()):b}
+ function un(){if(eat('-'))return bin((a,b)=>a*b,-1,un());if(eat('+'))return un();return pw()}
+ function mul(){let v=un();for(;;){if(eat('*'))v=bin((a,b)=>a*b,v,un());else if(eat('/'))v=bin((a,b)=>a/b,v,un());else return v}}
+ function expr(){let v=mul();for(;;){if(eat('+'))v=bin((a,b)=>a+b,v,mul());else if(eat('-'))v=bin((a,b)=>a-b,v,mul());else return v}}
+ const out=[];let ln=0;
+ while(i<tk.length){if(eat(';'))continue;ln++;let name=null;const i0=i;
+  try{if(tk[i].t==='i'&&tk[i+1]&&tk[i+1].t==='o'&&tk[i+1].v==='='){name=tk[i].v;i+=2}
+   const v=expr();if(tk[i]&&!(tk[i].t==='o'&&tk[i].v===';'))throw new Error('看不懂“'+tk[i].v+'”（乘号不能省略）');
+   if(typeof v==='number'&&isNaN(v))throw new Error('结果不是数（NaN），检查定义域');
+   if(name)V[name]=v;out.push((name?name+' = ':'')+fmt(v))}
+  catch(e){out.push('第 '+ln+' 行出错：'+e.message);i=Math.max(i,i0+1);while(i<tk.length&&!(tk[i].t==='o'&&tk[i].v===';'))i++}
+  if(out.length>200)throw new Error('行数太多')}
+ if(out.length&&out.every(x=>x.startsWith('第 ')))throw new Error(out.join('；'));
+ return out.join('\n')}
+
+/* ---------- reader for the materials ---------- */
+let V={d:null,p:1};
+async function openDoc(id,p){
+ if(norm(id)==='board'){const i=Math.round(+p)-1;if(!FLAT[i])return false;$('viewer').classList.remove('on');nav(()=>go(FLAT[i].l,FLAT[i].s,0));view('board');return true}
+ await loadMat();const d=findDoc(id);if(!d){toast('找不到这份资料');return false}
+ V={d,p:Math.max(1,Math.min(d.pages.length,Math.round(+p)||1))};vrender();$('viewer').classList.add('on');$('vx').focus();return true}
+function vrender(){const d=V.d;$('vtitle').textContent=`${docLabel(d.id)} · 第 ${V.p}/${d.pages.length} 页`;$('vtext').textContent=d.title+'\n\n'+d.pages[V.p-1];$('vtext').scrollTop=0;$('vprev').disabled=V.p<=1;$('vnext').disabled=V.p>=d.pages.length}
+$('vprev').onclick=()=>{if(V.p>1){V.p--;vrender()}};$('vnext').onclick=()=>{if(V.d&&V.p<V.d.pages.length){V.p++;vrender()}};
+$('vx').onclick=()=>$('viewer').classList.remove('on');$('viewer').onclick=e=>{if(e.target.id==='viewer')$('viewer').classList.remove('on')};
+$('vask').onclick=()=>{const d=V.d,p=V.p;$('viewer').classList.remove('on');view('chat');
+ ask(`这是 [[${d.id} p${p}]]（${d.title}）的原文：\n${d.pages[p-1].slice(0,6000)}\n\n用中文讲这一页：讲了什么、关键公式、期末会怎么考。`,`讲这一页：${docLabel(d.id)} p.${p}`)};
+document.addEventListener('click',e=>{const c=e.target.closest('.cite');if(c){e.preventDefault();openDoc(c.dataset.doc,c.dataset.p)}});
+
+
+function md(t){let h=esc(t).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/`([^`]+)`/g,'<code>$1</code>')
+ h=h.replace(/\[\[\s*([A-Za-z][A-Za-z0-9-]*)\s+p?\.?\s*(\d+)(?:\s*[-–]\s*p?(\d+))?\s*\]\]/g,(m,d,p,q)=>`<button class="cite" data-doc="${d}" data-p="${p}">${/^board$/i.test(d)?'学习板第 '+p+' 步':esc(docLabel(d))+' p.'+p+(q?'–'+q:'')}</button>`);
+ const L=h.split('\n');let out='',inl=false;for(const l of L){const m=l.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)/);
+  if(m){if(!inl){out+='<ul>';inl=true}out+='<li>'+m[1]+'</li>'}else{if(inl){out+='</ul>';inl=false}const hd=l.match(/^#{1,4}\s+(.*)/);out+=hd?'<strong>'+hd[1]+'</strong><br>':(l.trim()?l+'<br>':'')}}
+ return out+(inl?'</ul>':'')}
+
+/* ---------- attachments: photos, screenshots, PDFs, text files ---------- */
+let sample=null,LIM=null,atts=[];
+const sampleP=use('sample').then(s=>{sample=s;if(s&&typeof s.limits==='function')return s.limits().then(l=>{LIM=l},()=>{})});
+function renderAtts(){const b=$('atts');b.hidden=!atts.length;
+ b.innerHTML=atts.map((a,i)=>`<span class="att">${a.url?`<img src="${a.url}" alt="">`:''}<span>${esc(a.name)}${a.busy?'（读取中…）':a.note?'（'+esc(a.note)+'）':''}</span><button type="button" data-i="${i}" aria-label="移除 ${esc(a.name)}">×</button></span>`).join('')}
+$('atts').onclick=e=>{const b=e.target.closest('button[data-i]');if(b){atts.splice(+b.dataset.i,1);renderAtts()}};
+let pdfP=null;const PDFJS='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/';
+function pdfLib(){if(!pdfP)pdfP=new Promise((res,rej)=>{const s=document.createElement('script');s.src=PDFJS+'pdf.min.js';
+ s.onload=()=>{const L=window.pdfjsLib;if(!L){pdfP=null;rej(new Error('pdf'));return}L.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';res(L)};s.onerror=()=>{pdfP=null;rej(new Error('pdf'))};document.head.appendChild(s)});return pdfP}
+async function readPdf(f){const L=await pdfLib(),doc=await L.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise,n=Math.min(doc.numPages,80),pages=[];
+ for(let k=1;k<=n;k++){const tc=await (await doc.getPage(k)).getTextContent();pages.push(tc.items.map(it=>it.str+(it.hasEOL?'\n':' ')).join('').replace(/[ \t]+/g,' ').trim())}
+ const out={pages,note:doc.numPages+' 页'+(doc.numPages>n?'，读前 80 页':'')};
+ if(pages.join('').length<n*40&&LIM&&LIM.images){const k=Math.min(n,LIM.images.maxCount||4,6);out.images=[];
+  for(let j=1;j<=k;j++){const pg=await doc.getPage(j),v0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:Math.min(2,1500/v0.width)}),cv=document.createElement('canvas');
+   cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;out.images.push(await new Promise(r=>cv.toBlob(r,'image/jpeg',.85)))}
+  out.note=`扫描件，前 ${k} 页按图片发送`}
+ return out}
+async function addFiles(files){await sampleP;
+ for(const f of files){if(atts.length>=8){toast('一次最多 8 个附件');break}
+  if(/^image\//.test(f.type)){const im=LIM&&LIM.images;
+   if(!im){toast('这个打开方式不能把图片发给 Claude');continue}
+   if(im.mediaTypes&&!im.mediaTypes.includes(f.type)){toast('不支持这种图片格式');continue}
+   if(f.size>im.maxInputBytes){toast('图片太大了');continue}
+   atts.push({kind:'image',name:f.name&&f.name!=='image.png'?f.name:'截图',blob:f,url:URL.createObjectURL(f)});renderAtts()}
+  else if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){const a={kind:'pdf',name:f.name,busy:true};atts.push(a);renderAtts();
+   try{Object.assign(a,await readPdf(f))}catch(e){a.failed=true;a.note='读不出来，请截图发送'}a.busy=false;renderAtts()}
+  else if(f.size<2e6&&(/^text\//.test(f.type)||/\.(txt|md|tex|csv|json)$/i.test(f.name))){try{atts.push({kind:'text',name:f.name,text:await f.text()});renderAtts()}catch(e){toast('读不了这个文件')}}
+  else toast('这种文件读不了：'+f.name+'（支持图片、PDF、txt/md/tex/csv）')}}
+$('attach').onclick=()=>$('file').click();$('file').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
+$('q').addEventListener('paste',e=>{const fs=[...((e.clipboardData&&e.clipboardData.files)||[])];if(fs.length){e.preventDefault();addFiles(fs)}});
+$('chat').addEventListener('dragover',e=>e.preventDefault());$('chat').addEventListener('drop',e=>{e.preventDefault();addFiles([...e.dataTransfer.files])});
+const chunk=t=>{const p=[];for(let i=0;i<t.length;i+=3000)p.push(t.slice(i,i+3000));return p.length?p:['']};
+
+
+/* ---------- saved data: position + chat, in the viewer's own account (db) with a local mirror ---------- */
+let col=null,synced=false,X=new Map(),hist=[],busy=null,cur=null,renderedKeys='';const pend=new Set();
+(store.get('chat',[])||[]).forEach(x=>{if(x&&x.id)X.set(x.id,x)});
+const mirror=()=>store.set('chat',[...X.values()]);
+const sorted=()=>[...X.values()].sort((a,b)=>(a.ts||0)-(b.ts||0));
+let stT=null;
+function pushState(){clearTimeout(stT);stT=setTimeout(()=>{if(col)col.doc('state').set({id:L[pos.l].id,s:pos.s,p:pos.p,done:[...done],ts:pos.ts||Date.now()}).catch(()=>{})},1200)}
+function putX(x){X.set(x.id,x);pend.add(x.id);mirror();if(col){const b=Object.assign({},x);delete b.id;col.doc(x.id).set(b).catch(e=>{if(e&&e.code==='quota_exceeded')toast('对话存太多了，点“新对话”清一下')})}
+ const all=sorted();while(all.length>80){const o=all.shift();X.delete(o.id);if(col)col.doc(o.id).delete().catch(()=>{})}}
+async function initDb(){
+ const [db,user]=await Promise.all([use('db'),use('user')]);if(!db||!user)return;
+ let uid=null;try{uid=await user.id()}catch(e){}if(!uid)return;
+ try{col=db.collection('data/users/'+uid)}catch(e){col=null;return}
+ col.onSnapshot(snap=>{
+  let st=null;const server=new Map(),serverNB=new Map();
+  snap.docs.forEach(d=>{const v=d.data();if(!v)return;if(d.id==='state')st=v;else if(d.id.startsWith('x-'))server.set(d.id,Object.assign({},v,{id:d.id}));else if(isNB(d.id))serverNB.set(d.id,Object.assign({},v,{id:d.id}))});
+  if(snap.metadata.fromCache)return;
+  if(!synced){synced=true;
+   for(const [k,v] of X)if(!server.has(k)){const b=Object.assign({},v);delete b.id;col.doc(k).set(b).catch(()=>{});pend.add(k)}
+   for(const [k,v] of NB)if(!serverNB.has(k)&&!goneNB.has(k)){const b=Object.assign({},v);delete b.id;col.doc(k).set(b).catch(()=>{});pendNB.add(k)}
+   if(st&&Array.isArray(st.done))st.done.forEach(d=>done.add(d));
+   const li=st?lidx(st.id):-1;
+   if(st&&li>=0&&(st.ts||0)>(pos.ts||0)){pos.ts=st.ts;go(li,st.s,st.p,true);toast('已接着上次的进度')}else pushState()}
+  for(const k of [...pend]){if(server.has(k))pend.delete(k);else if(X.has(k))server.set(k,X.get(k))}
+  for(const k of [...goneNB]){if(serverNB.has(k))serverNB.delete(k);else goneNB.delete(k)}
+  for(const k of [...pendNB]){const sv=serverNB.get(k),lv=NB.get(k);if(sv&&(!lv||sv.v===lv.v))pendNB.delete(k);else if(lv)serverNB.set(k,lv)}
+  NB=serverNB;mirrorNB();renderNB();
+  X=server;mirror();if(!busy)renderLog();markBoard()
+ },()=>{col=null})}
+
+
+/* ---------- 错题本 & 收藏: same private db as the chat; ids fb-/fs-/fq- (收藏) and wb-/wq- (错题) ---------- */
+let NB=new Map();const pendNB=new Set(),goneNB=new Set();
+(store.get('nb',[])||[]).forEach(x=>{if(x&&x.id)NB.set(x.id,x)});
+const isNB=id=>/^(fb|fs|fq|wb|wq)-/.test(id);
+const mirrorNB=()=>store.set('nb',[...NB.values()]);
+function putNB(x){x=Object.assign({},x,{v:Date.now()+Math.random()});NB.set(x.id,x);pendNB.add(x.id);goneNB.delete(x.id);mirrorNB();if(col){const b=Object.assign({},x);delete b.id;col.doc(x.id).set(b).catch(()=>{})}renderNB();markBoard()}
+function delNB(id){NB.delete(id);pendNB.delete(id);goneNB.add(id);mirrorNB();if(col)col.doc(id).delete().catch(()=>{});renderNB();markBoard()}
+const blockId=(pre,li,s,p)=>`${pre}-${L[li].id}-${s}-${p}`;
+const DAY=864e5,endToday=()=>{const d=new Date();d.setHours(23,59,59,999);return +d};
+const fmtD=t=>{const d=new Date(t);return (d.getMonth()+1)+'月'+d.getDate()+'日'};
+const whereOf=(li,s)=>`${L[li].t} · 第 ${s+1} 步「${L[li].steps[s].t}」`;
+const blockText=(li,s,p)=>partPlain(L[li].steps[s].p[p],L[li]).slice(0,400);
+function toggleFavBlock(p){const id=blockId('fb',pos.l,pos.s,p);if(NB.has(id)){delNB(id);toast('已取消收藏')}else{const pt=L[pos.l].steps[pos.s].p[p];putNB({id,src:'block',lid:L[pos.l].id,s:pos.s,p,title:whereOf(pos.l,pos.s),label:LAB[pt[0]],text:blockText(pos.l,pos.s,p),ts:Date.now()});toast('已收藏这一块')}}
+function toggleFavStep(){const id=`fs-${L[pos.l].id}-${pos.s}`;if(NB.has(id)){delNB(id);toast('已取消收藏这一步')}else{putNB({id,src:'step',lid:L[pos.l].id,s:pos.s,title:whereOf(pos.l,pos.s),ts:Date.now()});toast('已收藏这一步')}}
+function addWrongBlock(p,src){const id=blockId('wb',pos.l,pos.s,p),old=NB.get(id),pt=L[pos.l].steps[pos.s].p[p];
+ putNB({id,src:old&&old.src==='chk'?'chk':src,lid:L[pos.l].id,s:pos.s,p,title:whereOf(pos.l,pos.s),label:LAB[pt[0]],text:blockText(pos.l,pos.s,p),st:'open',ok:0,rv:old?old.rv||0:0,last:old?old.last||0:0,due:Date.now(),ts:old?old.ts:Date.now()});
+ toast(old?'已在错题本里，重新标成“未掌握”':'已记入错题本')}
+function review(id,good){const x=NB.get(id);if(!x)return;const y=Object.assign({},x);y.rv=(y.rv||0)+1;y.last=Date.now();
+ if(good){y.ok=(y.ok||0)+1;y.due=Date.now()+(y.ok>=2?2:1)*DAY;if(y.ok>=2)y.st='done'}else{y.ok=0;y.st='open';y.due=Date.now()}
+ putNB(y);toast(good?(y.st==='done'?'连续两次都会：标成已掌握 ✓':'好，明天再复习一次'):'没关系，今天再看一遍')}
+function nbCounts(){const all=[...NB.values()],w=all.filter(x=>x.id[0]==='w'),open=w.filter(x=>x.st!=='done');return{w,open,due:open.filter(x=>(x.due||0)<=endToday()),done:w.length-open.length,f:all.filter(x=>x.id[0]==='f')}}
+function itemPos(x){const li=lidx(x.lid),k=li<0?-1:FLAT.findIndex(f=>f.l===li&&f.s===x.s);return k<0?1e9:k*100+(x.p||0)}
+function nbBody(x){const li=lidx(x.lid);
+ if((x.src==='block'||x.src==='chk')&&li>=0&&L[li].steps[x.s]&&L[li].steps[x.s].p[x.p])return partHTML(L[li].steps[x.s].p[x.p],x.p,L[li],true);
+ if(x.src==='qa')return `<div class="nbq">问：${esc(x.q)}</div><div class="nba" title="点一下展开">${md(x.a||'')}</div>`;
+ return x.text?`<p>${esc(x.text)}</p>`:''}
+function nbHTML(x){const w=x.id[0]==='w',due=(x.due||0)<=endToday();
+ const meta=w?`<div class="meta"><span class="st">${x.st==='done'?'已掌握 ✓':'未掌握'}</span>${x.st==='done'?'':' · '+(due?'今天该复习':'下次复习：'+fmtD(x.due))} · 复习过 ${x.rv||0} 次</div>`:'';
+ const acts=w?`<button data-nbact="go">回到这一步</button><button data-nbact="quiz">让 Claude 考我</button><button class="good" data-nbact="good">会了 ✓</button><button class="bad" data-nbact="bad">还不会</button><button data-nbact="del">删除</button>`
+  :`<button data-nbact="go">回到这一步</button>${x.src==='qa'?'<button data-nbact="big">放大看</button>':''}<button data-nbact="del">取消收藏</button>`;
+ return `<div class="nb${x.st==='done'?' done':''}" data-id="${esc(x.id)}"><div class="nbsrc" data-nbact="go" title="回到这一步">${esc((x.label?x.label+' · ':x.src==='step'?'整步 · ':x.src==='qa'?'Claude 的回答 · ':'')+(x.title||''))}</div>${nbBody(x)}${meta}<div class="acts">${acts}</div></div>`}
+let wfilt=store.get('wf','open'),ffilt='all';
+function renderNB(){const c=nbCounts();
+ $('nW').textContent=c.due.length||c.open.length;$('nW').classList.toggle('due',c.due.length>0);$('nW').title=c.due.length?`今天该复习 ${c.due.length} 条`:`未掌握 ${c.open.length} 条`;$('nF').textContent=c.f.length;
+ $('wstat').textContent=`未掌握 ${c.open.length} 条 · 今天该复习 ${c.due.length} 条 · 已掌握 ${c.done} 条（连续两次点“会了”就算掌握）`;
+ const w=(wfilt==='due'?c.due:wfilt==='open'?c.open:c.w).slice().sort((a,b)=>(a.st==='done')-(b.st==='done')||((a.due||0)<=endToday()?0:1)-((b.due||0)<=endToday()?0:1)||itemPos(a)-itemPos(b));
+ $('wlist').innerHTML=w.length?w.map(nbHTML).join(''):`<p class="nbempty">${c.w.length?'这个筛选下没有题。换成“全部”看看。':'还没有错题。三种方法记进来：<br>· 板书每一块标题右边点“＋错题本”<br>· 自测看完答案，点“做错了”<br>· Claude 的回答下面点“记错题”'}</p>`;
+ const f=c.f.filter(x=>ffilt==='all'||x.src===ffilt).sort((a,b)=>itemPos(a)-itemPos(b)||(a.ts||0)-(b.ts||0));
+ $('flist').innerHTML=f.length?f.map(nbHTML).join(''):`<p class="nbempty">${c.f.length?'这个筛选下没有收藏。':'还没有收藏。适合收藏的：公式、考卷写法、易错点。<br>· 板书每一块标题右边点“☆ 收藏”<br>· 板书上方点“☆ 收藏这一步”（或按 S）<br>· Claude 的回答下面点“收藏”'}</p>`;
+ ['wlist','flist'].forEach(id=>{const el=$(id);el.querySelectorAll('.curve').forEach(drawCurve);if(el.offsetParent)typeset(el).then(()=>fitIn('#'+id+' mjx-container[display="true"]',0.55,4))})}
+function ptab(n){document.querySelectorAll('#ptabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===n));['ask','wrong','fav'].forEach(k=>$('p-'+k).classList.toggle('on',k===n));store.set('ptab',n);
+ if(n!=='ask'){const id=n==='wrong'?'wlist':'flist';typeset($(id)).then(()=>fitIn('#'+id+' mjx-container[display="true"]',0.55,4))}}
+function openNB(n,id){ptab(n);view('chat');if(UI.cc){UI.cc=false;layout()}if(id)requestAnimationFrame(()=>{const e=document.querySelector(`.nb[data-id="${id}"]`);if(e){e.scrollIntoView({block:'center'});e.classList.add('flash');setTimeout(()=>e.classList.remove('flash'),1600)}})}
+$('ptabs').onclick=e=>{const b=e.target.closest('button[data-tab]');if(b)ptab(b.dataset.tab)};
+function nbAct(e){const box=e.target.closest('.nb');if(!box)return;const b=e.target.closest('[data-nbact]');
+ if(!b){const c=e.target.closest('.chk button.show');if(c){c.closest('.chk').classList.add('open');return}const a=e.target.closest('.nba');if(a)a.classList.toggle('open');return}
+ const x=NB.get(box.dataset.id);if(!x)return;const act=b.dataset.nbact;
+ if(act==='go'){const li=lidx(x.lid);if(li<0||!L[li].steps[x.s||0]){toast('找不到这一步了');return}const p=x.p!==undefined?x.p:0;nav(()=>go(li,x.s||0,p));view('board');
+  requestAnimationFrame(()=>{const e=document.querySelector(`#parts .part[data-i="${p}"]`);if(e&&x.p!==undefined){e.scrollIntoView({block:'center'});e.classList.add('flash');setTimeout(()=>e.classList.remove('flash'),1600)}})}
+ else if(act==='del'){if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='确认'+(x.id[0]==='w'?'删除':'取消');setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent=x.id[0]==='w'?'删除':'取消收藏'}},3000);return}delNB(x.id)}
+ else if(act==='good')review(x.id,true);else if(act==='bad')review(x.id,false);
+ else if(act==='big')showOnBoard('收藏的讲解',x.q?'问：'+x.q.slice(0,80):'',md(x.a||''));
+ else if(act==='quiz'){ptab('ask');view('chat');ask(`我在「${x.title}」这里${x.src==='qa'?'问过：'+x.q:'错过/没懂：「'+(x.label||'')+'」——'+(x.text||'').slice(0,300)}。按同样的方法换一组数字出一道题考我（只给题，不给答案）。我答完你判断对错，并指出关键一步。`,'再考我：'+(x.label?x.label+' · ':'')+L[Math.max(0,lidx(x.lid))].t)}}
+$('wlist').onclick=nbAct;$('flist').onclick=nbAct;
+$('wf').value=wfilt;$('wf').onchange=e=>{wfilt=e.target.value;store.set('wf',wfilt);renderNB()};
+$('ff').onchange=e=>{ffilt=e.target.value;renderNB()};
+function copyNB(k){const c=nbCounts(),arr=(k==='w'?c.w:c.f).slice().sort((a,b)=>itemPos(a)-itemPos(b));
+ const t=arr.map((x,i)=>`${i+1}. 【${x.title||''}${x.label?' · '+x.label:''}】${x.src==='qa'?'\n问：'+x.q+'\n答：'+x.a:x.text?'\n'+x.text:''}${k==='w'?'\n（'+(x.st==='done'?'已掌握':'未掌握')+'）':''}`).join('\n\n');
+ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('已复制 '+arr.length+' 条'),()=>toast('复制不了'))}
+$('wcopy').onclick=()=>copyNB('w');$('fcopy').onclick=()=>copyNB('f');
+$('wquiz').onclick=()=>{ptab('ask');view('chat');ask('先用 notebook 工具看我的错题本（今天该复习、未掌握的优先），挑一道最该复习的，换一组数字出题考我。只给题，不给答案；我答完你再判断对错。','按错题本考我')};
+$('sfav').onclick=toggleFavStep;
+function markBoard(){if(!L[pos.l])return;const lid=L[pos.l].id,keys=[...NB.keys()];
+ $('parts').querySelectorAll('.part').forEach(e=>{const p=+e.dataset.i,f=NB.has(`fb-${lid}-${pos.s}-${p}`),w=NB.get(`wb-${lid}-${pos.s}-${p}`),bf=e.querySelector('[data-nb=fav]'),bw=e.querySelector('[data-nb=wrong]');
+  if(bf){bf.classList.toggle('on',f);bf.textContent=f?'★ 已收藏':'☆ 收藏'}
+  if(bw){bw.classList.toggle('on',!!w);bw.textContent=w?(w.st!=='done'?'✗ 在错题本':'✓ 已掌握'):'＋错题本'}});
+ const sf=NB.has(`fs-${lid}-${pos.s}`);$('sfav').classList.toggle('on',sf);$('sfav').textContent=sf?'★ 已收藏这一步':'☆ 收藏这一步';
+ $('dots').querySelectorAll('button[data-s]').forEach(b=>{const s=b.dataset.s;b.classList.toggle('fv',keys.some(k=>k===`fs-${lid}-${s}`||k.startsWith(`fb-${lid}-${s}-`)));b.classList.toggle('wr',[...NB.values()].some(x=>x.id.startsWith(`wb-${lid}-${s}-`)&&x.st!=='done'))});
+ $('log').querySelectorAll('.msg.a').forEach(m=>{const x=m._x;if(!x)return;const f=m.querySelector('[data-act=fav]'),w=m.querySelector('[data-act=wrong]'),fo=NB.has('fq-'+x.id),wo=NB.has('wq-'+x.id);
+  if(f){f.classList.toggle('on',fo);f.textContent=fo?'★ 已收藏':'收藏'}if(w){w.classList.toggle('on',wo);w.textContent=wo?'✗ 在错题本':'记错题'}})}
+function qaItem(pre,x){return Object.assign({id:pre+'-'+x.id,src:'qa',q:String(x.q||'').slice(0,600),a:String(x.a||'').slice(0,4000),title:x.where||'',lid:x.lid||L[pos.l].id,s:x.s!==undefined?x.s:pos.s,ts:Date.now()},pre==='wq'?{st:'open',ok:0,rv:0,due:Date.now()}:{})}
+
+/* ---------- ask Claude ---------- */
+const MODELS={quick:{model:'claude-haiku-5-5',modelTier:'quick'},std:{model:'claude-sonnet-5-5',modelTier:'default'},deep:{modelTier:'complex'}};
+const RULES=`你是 Financial Econometrics（Imperial BUSI70606）的一对一辅导老师。学生在“FE 学习板”上一块一块地学：W01 单回归（OLS、系数含义、Gauss–Markov、t 检验与置信区间）；W02 多元回归（受限/非受限 F 检验、R² 与调整后 R²）；W03 回归诊断（异方差 BP/White/GQ/ARCH-LM、自相关 DW/BG、JB、VIF、RESET、Chow、补救方法 HC/HAC/GLS）；W04 重抽样与变量选择（交叉验证、bootstrap、信息准则、逐步回归、ridge、lasso）；W05 ARMA（平稳、白噪声、ACF/PACF、Box–Jenkins、预测）；W06 单位根（DF/ADF、KPSS、低功效、结构突变）；W07 协整（Engle–Granger 两步、单方程 ECM、配对交易）；W08 GARCH（ARCH-LM、GARCH(1,1)、无条件方差、多步预测、GJR/EGARCH 杠杆）。本届明确不考 VAR 和 Johansen VECM（主讲 12 月 1 日答疑；7b 只作拓展），被问到时说明这一点。真题两套：本届 Mock（有官方解答 Mock-sol）和上年 2025 真卷 Exam25（官方解答 Exam25-sol，12 月 3 日补到；学习板每一问末尾的“官方解答”框是原文要点，回答 2025 卷的问题以官方解答为准）。每周还有一课“习题”（W0x 习题）：Tutorial 1–8 的书面题、课件练习、S8 Volatility 和 R7 输出，每一步一道题，★ 为必做；多数有官方解答（Tutorial 的 Solution 或 S8-Sol），标“白板自编”的是按课件方法自拟数字的题。学生做题时先让学生自己写，再对照。期末闭卷 2 小时，三题全答：第一题 40 分考回归与推断，第二、三题共 60 分在时间序列主题里轮换；会给 t、F、χ² 临界值表。学生说看讲义很费劲、容易走神，所以你要讲得规范、直白、一步一步来。学生只有两天复习时间，目标是 Merit（60 分以上），主要用本届 Mock 练习：回答以“考试怎么拿分”为准，先给能写上考卷的要点，再补原理。
+
+讲解格式（解释公式或解题时必须照做）：
+1. 先用一两句话说为什么用这个方法或检验。
+2. 写这一步用的公式，用 $$...$$ 单独一行；再逐个说明公式里每个符号，一行一个，格式如“- $T$：样本量，本题 = 252（表 1 表头）”。
+3. 把本题的数字代进去，写出算式和结果。数值一律用 calc 工具算，不要心算；临界值用 calc 的 tcrit/Fcrit/chi2crit 核对，并说明考卷附表上该查哪一行哪一列。
+4. 检验题必须写出 H₀、H₁、统计量的分布和自由度、5% 临界值和拒绝规则；算完说结论对模型或金融问题意味着什么。
+5. 如果和考卷写法有关，最后一行给一句能直接抄的英文，以“Exam: ”开头。
+
+其他规则：
+- 第一句直接回应问题，不说“好问题”，不复述问题，不加鼓励语和总结段。
+- 默认不超过 250 个汉字（公式和符号表不算）；学生说“详细”可以更长。
+- 学生说“考我/出题”：只给 1 道换了数字的小题和要求，不给答案、不给提示；学生回答后，第一行只写“对”或“错（正确答案：…）”，再用不超过 3 行指出关键的一步。
+- 学生发来图片（手写过程）：逐行看，指出第一处错误和怎么改。
+- 课程记号照用：T 样本量，k 为非受限模型参数个数（含常数），m 为限制个数，RRSS/URSS，s² = RSS/(T−k)，ψ = φ − 1，h_t 或 σ_t² 为条件方差。公式用 $...$ 或 $$...$$。中文回答，英文术语第一次出现放括号里。
+- 对话栏很窄（约 330px 宽）：每个 $$...$$ 只放一个短等式，一行不超过约 35 个字符；长式子用 $$\\begin{aligned}...\\end{aligned}$$ 分成几行；行内 $...$ 只放短符号或短算式。
+
+工具：search_materials / read_pages 查全部课程原文（各周 slides、W2/W4a/W8 练习解答、Mock 题目和官方解答、2025 真卷、大纲、录像笔记 Notes、期末考试笔记 ExamNotes、《两天冲刺讲义》Handout（学生正在用的精简版，27 页）、《一本通完整版》HandoutFull、《时间序列零基础入门》TSZero（W05–W08 从零讲起的 16 页讲义）、《课程习题册》Drills（Tutorial 1–8 书面题、课件练习、S8 的题目和解答）、本学习板 Board、学生上传的附件 U1…）；calc 精确计算（含 t/F/χ² 分布）；goto 把学习板翻到某一课某一步；show 在屏幕上打开某份资料的某一页；notebook 读写学生在学习板里的错题本和收藏。
+- 问到“课件/讲义/Mock 里怎么写、原题是什么”，先 search_materials 再 read_pages，依据原文回答，句末用 [[doc pN]] 标来源（例如 [[W3-slides p27]]、[[Mock-sol p3]]、学习板写 [[Board 12]]）。不要说“看不到讲义”。
+- 只有学生说“去/跳到/翻到”才用 goto；说“打开原文/给我看原文”才用 show。
+- 学生说“按错题本考我/复习错题”时先用 notebook list，优先出“今天该复习、未掌握”的题；只有学生明确要求保存时才用 notebook add。
+- 调用工具前不写说明文字；能同时调用的放在同一轮；一般 1–3 轮工具就够。`;
+const HINT='<p class="hint">这里随时可以问，Claude 能看到你正停在哪一块。比如：“k 为什么要算常数项？”“这里为什么用 F 不用 t？”“换个数字考我”。也可以点“附件”发手写过程的照片让它批改。有用的回答点“收藏”，没弄懂的点“记错题”。对话会自动保存。</p>';
+const docTable=()=>allDocs().map(d=>`${d.id}：${d.title}，${d.pages.length} 页`).join('\n');
+function ragFor(q){if(!MAT)return'';const hits=search(q,'',6).slice(0,3);
+ return hits.length?'\n\n【按问题检索到的原文】\n'+hits.map(h=>`[[${h.doc} p${h.page}]]\n${findDoc(h.doc).pages[h.page-1].slice(0,2500)}`).join('\n\n'):''}
+function act(text){if(!cur)return null;const d=document.createElement('div');d.className='run';d.textContent=text;cur.acti.appendChild(d);cur.acti.hidden=false;$('log').scrollTop=$('log').scrollHeight;return d}
+const wrap=(t,label,doneTxt)=>Object.assign({},t,{execute:async(inp,ctxx)=>{inp=inp&&typeof inp==='object'?inp:{};const l=label(inp),line=act(l);
+ try{const r=await t.execute(inp,ctxx);if(line){line.className='ok';if(doneTxt)line.textContent=l+doneTxt(r)}return r}
+ catch(e){if(line){line.className='err';line.textContent=l+'：'+((e&&e.message)||'出错')}throw e}}});
+function findLesson(x){const s=String(x??'').trim();if(/^\d+$/.test(s))return Math.max(0,Math.min(L.length-1,+s-1));
+ let i=lidx(s);if(i>=0)return i;const k=s.toLowerCase().replace(/\s+/g,'');i=L.findIndex(l=>l.t.toLowerCase().replace(/\s+/g,'').includes(k)||k.includes(l.id));return i}
+const TOOLS=[
+ wrap({name:'search_materials',description:'全文搜索课程资料：各周 lecture slides、W2/W4a/W8 练习与解答、本届 Mock 题目（Mock-Q）和官方解答（Mock-sol）、2025 真卷（Exam25）和官方解答（Exam25-sol）、大纲、录像笔记（Notes）、期末考试笔记（ExamNotes）、《两天冲刺讲义》（Handout）、《一本通完整版》（HandoutFull）、本学习板（doc "Board"）、学生上传的附件。返回最相关的页（doc、page、片段）。英文关键词效果最好；scope 可限定范围，例如 "W3"、"Mock"、"sol"、"Exam25"、"Handout"、"Board"。',
+  inputSchema:{type:'object',properties:{query:{type:'string',description:'关键词，例如 "Breusch-Godfrey test statistic"'},scope:{type:'string',description:'可选，doc id 的一部分'},limit:{type:'integer',description:'返回几条，默认 8，最多 12'}},required:['query']},
+  execute:async i=>{if(!await loadMat())throw new Error('资料没有载入');const r=search(i.query,i.scope,Math.min(12,Math.max(1,+i.limit||8)));return{results:r,next:r.length?'用 read_pages 读相关页的完整原文':'没搜到：换英文关键词或去掉 scope 再试'}}},
+  i=>`搜索「${String(i.query||'').slice(0,40)}」${i.scope?'（'+String(i.scope).slice(0,20)+'）':''}`,r=>` → ${r.results.length} 处`),
+ wrap({name:'read_pages',description:'读取一份资料的原文，按页码 from 到 to（含）。一次最多约 20KB，超出会说明从哪页接着读。PDF 抽出的公式可能排版错乱，按上下文理解。Board 的页码 = 学习板第几步。',
+  inputSchema:{type:'object',properties:{doc:{type:'string',description:'资料 id，例如 "W3-slides"、"Mock-sol"、"Exam25"、"Handout"、"Board"、"U1"'},from:{type:'integer'},to:{type:'integer'}},required:['doc','from']},
+  execute:async i=>{if(!await loadMat())throw new Error('资料没有载入');return readPages(i.doc,i.from,i.to)}},
+  i=>`读 ${docLabel(findDoc(i.doc)?findDoc(i.doc).id:i.doc)} p${i.from}${+i.to>+i.from?'–'+i.to:''}`),
+ wrap({name:'calc',description:'精确计算器。每行一个表达式或赋值（如 tau=0.5），返回每行结果。支持 + - * / ^、[1,2] 向量、[[1,2],[3,4]] 矩阵，函数 exp ln sqrt abs round(x,4) min max sum mean，Phi(x)/N(x) 标准正态分布函数，invPhi(p)，phi(x) 密度；tcrit(df) 双侧 5% t 临界值、Fcrit(m,df2) 5% F 临界值、chi2crit(k) 5% χ² 临界值（第三个参数可改显著性水平），pt(t,df)/pF(F,m,df2)/pchi2(x,k) 求 p 值，tcdf/Fcdf/chi2cdf 分布函数；det inv solve(A,b) T(A) mul(A,B) rank choose(n,k)，常数 pi、e。乘号不能省略。',
+  inputSchema:{type:'object',properties:{code:{type:'string',description:'例如 "F=(49108.92-47471.59)/47471.59*(252-6)/4\\nFcrit(4,246)\\npF(F,4,246)"'}},required:['code']},
+  execute:i=>calc(i.code)},i=>'计算',r=>'：'+String(r).split('\n').pop().slice(0,48)),
+ wrap({name:'goto',description:'把学习板翻到某一课的某一步。lesson 可以是课的 id（'+L.map(l=>l.id).join('、')+'）、课的序号（从 1 开始）或标题里的词；step 从 1 开始。只在学生要求“去/跳到/翻到”时用。',
+  inputSchema:{type:'object',properties:{lesson:{type:'string'},step:{type:'integer'}},required:['lesson']},
+  execute:i=>{const li=findLesson(i.lesson);if(li<0)throw new Error('没有这一课：'+i.lesson);nav(()=>go(li,(+i.step||1)-1,0));return'已翻到：'+L[li].t+' 第 '+(pos.s+1)+' 步'}},
+  i=>`翻到 ${String(i.lesson||'').slice(0,20)}${i.step?' 第 '+i.step+' 步':''}`),
+ wrap({name:'notebook',description:'学生在学习板里的错题本和收藏。action="list" 返回错题（来自哪一课哪一步哪一块、内容、是否已掌握、今天是否该复习）和收藏；action="add_wrong" / "add_fav" 把一条问答（q 问题，a 答案要点）存进错题本 / 收藏——只在学生明确要求保存时用。',
+  inputSchema:{type:'object',properties:{action:{type:'string',enum:['list','add_wrong','add_fav']},q:{type:'string'},a:{type:'string'}},required:['action']},
+  execute:i=>{const cut=(v,n)=>String(v||'').slice(0,n);
+   if(i.action==='list'){const c=nbCounts(),srt=(a,b)=>((a.st==='done')-(b.st==='done'))||itemPos(a)-itemPos(b);
+    return{wrong:c.w.slice().sort(srt).slice(0,20).map(x=>({where:x.title,block:x.label||'Claude 的回答',content:cut(x.src==='qa'?'问：'+x.q:x.text,260),mastered:x.st==='done',due_today:x.st!=='done'&&(x.due||0)<=endToday(),reviews:x.rv||0})),
+     favourites:c.f.slice().sort((a,b)=>itemPos(a)-itemPos(b)).slice(0,20).map(x=>({where:x.title,block:x.label||(x.src==='step'?'整步':'Claude 的回答'),content:cut(x.src==='qa'?'问：'+x.q:x.text,160)}))}}
+   const q=cut(i.q,600).trim();if(!q)throw new Error('缺少 q');const pre=i.action==='add_fav'?'fq':'wq';
+   putNB(qaItem(pre,{id:'c'+Date.now(),q,a:cut(i.a,3000),where:whereOf(pos.l,pos.s),lid:L[pos.l].id,s:pos.s}));return'已保存'}},
+  i=>i.action==='list'?'看错题本和收藏':i.action==='add_fav'?'存入收藏':'存入错题本'),
+ wrap({name:'show',description:'在学生屏幕上打开一份资料的某一页（资料阅读器）。只在学生要求“打开原文/给我看”时用。',
+  inputSchema:{type:'object',properties:{doc:{type:'string'},page:{type:'integer'}},required:['doc','page']},
+  execute:async i=>{if(!await openDoc(i.doc,i.page))throw new Error('打不开：'+i.doc+' p'+i.page);return'已打开'}},i=>`打开 ${docLabel(i.doc)} p${i.page}`)];
+function bubble(cls,html){const d=document.createElement('div');d.className='msg '+cls;d.innerHTML=html;$('log').appendChild(d);$('log').scrollTop=$('log').scrollHeight;return d}
+const ACTS='<div class="acts"><button data-act="board" title="放大到板书区域看">放大看</button><button data-act="fav" title="收藏这条回答">收藏</button><button data-act="wrong" title="把这个问题记入错题本">记错题</button><button data-act="more">更详细</button><button data-act="copy">复制</button><button data-act="fold" aria-label="收起或展开这条回答"></button></div>';
+function foldOld(){const as=[...$('log').querySelectorAll('.msg.a')];as.forEach((m,i)=>{if(m.dataset.touched)return;m.classList.toggle('fold',i<as.length-2&&!!m._a)})}
+function userHTML(x){return esc(x.q)+(x.att&&x.att.length?`<span class="who" style="color:inherit">附件：${x.att.map(esc).join('、')}</span>`:'')}
+function renderLog(force){const all=sorted(),keys=all.map(x=>x.id).join();if(keys===renderedKeys&&!force)return;renderedKeys=keys;
+ $('log').innerHTML=HINT;hist=[];
+ for(const x of all){bubble('u',userHTML(x));const o=bubble('a',`<div class="src">${esc(x.where||'')}</div><div class="acti"${x.acti&&x.acti.length?'':' hidden'}>${(x.acti||[]).map(a=>`<div class="${a[0]==='err'?'err':'ok'}">${esc(a[1])}</div>`).join('')}</div><div class="ans">${md(x.a)}</div><span class="who">${esc(x.who||'')}</span>`+ACTS);o._a=x.a;o._x=x;
+  hist.push({role:'user',content:x.qfull||x.q},{role:'assistant',content:x.a})}
+ hist=hist.slice(-12);foldOld();markBoard();typeset($('log')).then(()=>{fitChat();$('log').scrollTop=$('log').scrollHeight})}
+const ERR={not_granted:'对话权限没有打开。在 claude.ai 里重新打开学习板并允许即可。',session_expired:'登录过期了，刷新页面重新登录。',refused:'Claude 没有回答这条，换个问法试试。',
+ prompt_too_large:'内容太长了。点“新对话”或少附一点再试。',image_rejected:'图片读不了（格式或尺寸不支持），换一张试试。',empty_completion:'这次没有拿到回答，换个问法再试。',sampling_disabled:'这个账户现在用不了 Claude 对话。'};
+async function ask(q,label){
+ q=String(q||'').trim();if(busy||(!q&&!atts.length))return;
+ if(atts.some(a=>a.busy)){toast('附件还在读取，稍等一下');return}
+ const my=atts;atts=[];renderAtts();
+ if(!q)q=my.some(a=>a.kind==='image'||a.images)?'看我发的图片：如果是我的手写过程就逐行批改，指出第一处错误；如果是题目就按学习板的格式讲怎么做。':'读我上传的文件，告诉我讲了什么、和这一步有什么关系。';
+ busy=new AbortController();const sig=busy.signal;$('send').textContent='停止';
+ const l=L[pos.l],st=l.steps[pos.s],where=`${l.t} · 第 ${pos.s+1} 步「${st.t}」`,lidAt=l.id,sAt=pos.s;
+ bubble('u',esc(label||q)+(my.length?`<span class="who" style="color:inherit">附件：${my.map(a=>esc(a.name)).join('、')}</span>`+my.filter(a=>a.url).map(a=>`<img src="${a.url}" alt="${esc(a.name)}">`).join(''):''));
+ await sampleP;
+ if(!sample){bubble('a','<span class="hint">这个打开方式里用不了 Claude 对话（例如直接打开本地文件）。请在 claude.ai 里打开学习板。</span>');busy=null;$('send').textContent='发送';return}
+ const out=bubble('a',`<div class="src">${esc(where)}</div><div class="acti" hidden></div><div class="ans"><span class="hint">思考中……</span></div>`),me={acti:out.querySelector('.acti'),ans:out.querySelector('.ans')};cur=me;
+ await loadMat();
+ let imgs=[],extra='';const upIds=[];
+ for(const a of my){if(a.kind==='image')imgs.push(a.blob);
+  else if(!a.failed&&(a.kind==='pdf'||a.kind==='text')){const pages=a.kind==='pdf'?a.pages:chunk(a.text);if(a.images)imgs.push(...a.images);
+   const id='U'+(UP.length+1);UP.push({id,title:'学生上传：'+a.name,pages,low:pages.map(p=>p.toLowerCase())});upIds.push(id);
+   const all=pages.map((p,k)=>`--- ${id} p${k+1} ---\n${p}`).join('\n');extra+=`\n\n【学生上传的文件 ${id}：${a.name}，共 ${pages.length} 页】\n`+(all.length>12000?all.slice(0,12000)+`\n…（后面还有，用 read_pages 读 ${id}）`:all)}}
+ let toolsOn=!!(LIM&&LIM.tools),r=null,err=null;
+ for(let attempt=0;attempt<2;attempt++){
+  const maxI=LIM&&LIM.images?LIM.images.maxCount||0:0;if(imgs.length>maxI){if(!maxI)act('图片没能发送：这个打开方式不支持');imgs=imgs.slice(0,maxI)}
+  const lead={role:'user',content:RULES+(toolsOn?'':'\n\n这次不能调用工具：数值自己仔细算并写出算式；下面附了按问题检索到的原文片段，引用时用 [[doc pN]]。')+'\n\n【可用资料（doc id：标题，页数）】\n'+docTable()};
+  const last=ctx()+extra+(toolsOn?'':ragFor(q))+(imgs.length?`\n\n（这条消息附了 ${imgs.length} 张图片）`:'')+'\n\n【学生的问题】'+q;
+  const opt=Object.assign({cache:false,signal:sig,onText:({text})=>{me.ans.innerHTML=md(text);$('log').scrollTop=$('log').scrollHeight}},MODELS[$('model').value]);
+  if(toolsOn)opt.tools=TOOLS.slice(0,(LIM.tools&&LIM.tools.maxCount)||TOOLS.length);if(imgs.length)opt.images=imgs;
+  try{r=await sample([lead,...hist.slice(-12),{role:'user',content:last}],opt);err=null;break}
+  catch(e){err=e||{};if(attempt===0&&!sig.aborted&&((err.code==='tools_unavailable'&&toolsOn)||(err.code==='images_unavailable'&&imgs.length))){
+    if(err.code==='tools_unavailable')toolsOn=false;else{imgs=[];act('图片没能发送：这个打开方式不支持')}continue}break}}
+ if(r){const who=(r.modelApplied||$('model').selectedOptions[0].textContent)+(toolsOn?'':' · 没用工具');
+  me.ans.innerHTML=md(r.text)+(r.truncated?'<span class="who">回答太长被截断了，可以让它分几次讲。</span>':'');
+  out.insertAdjacentHTML('beforeend',`<span class="who">${esc(who)}</span>`+ACTS);out._a=r.text;
+  const qfull=q+(my.length?`\n（附件：${my.map(a=>a.name).join('、')}${upIds.length?'；文件内容可用 read_pages 读 '+upIds.join('、'):''}${imgs.length?'；图片只在那一轮发送过':''}）`:'');
+  hist.push({role:'user',content:qfull},{role:'assistant',content:r.text});hist=hist.slice(-12);
+  const x={id:'x-'+Date.now(),q:label||q,qfull,att:my.map(a=>a.name),a:r.text,acti:[...me.acti.children].map(d=>[d.className,d.textContent]),who,where,lid:lidAt,s:sAt,ts:Date.now()};
+  out._x=x;putX(x);markBoard();renderedKeys=sorted().map(y=>y.id).join()}
+ else{const c=err&&err.code,keep=err&&err.text?md(err.text):'';
+  if(c==='cancelled')me.ans.innerHTML=keep+'<span class="who">已停止</span>';
+  else if(c==='rate_limited')me.ans.innerHTML=keep+`<span class="hint">${err.reason==='usage_limit'?'你的 Claude 用量到上限了，过一会儿再问。':'请求太频繁了，等一会儿再问。'}</span>`;
+  else me.ans.innerHTML=(c==='refused'?'':keep)+`<span class="hint">${ERR[c]||'这次没有拿到回答，请再试一次。'}</span>`}
+ foldOld();typeset(out).then(fitChat);if(cur===me)cur=null;busy=null;$('send').textContent='发送';$('log').scrollTop=$('log').scrollHeight}
+$('log').onclick=e=>{const wz=e.target.closest('.msg.a:not(.fold) mjx-container.wide');if(wz){const m=wz.closest('.msg');const u=m.previousElementSibling;showOnBoard('Claude 的讲解',u&&u.classList.contains('u')?'问：'+u.textContent.slice(0,80):'',md(m._a||''));return}
+ const fa=e.target.closest('.msg.a.fold .ans');if(fa&&!e.target.closest('button')){const m=fa.closest('.msg');m.dataset.touched=1;m.classList.remove('fold');requestAnimationFrame(fitChat);return}
+ const b=e.target.closest('button[data-act]');if(!b)return;const m=b.closest('.msg');
+ if(b.dataset.act==='fold'){m.dataset.touched=1;m.classList.toggle('fold');requestAnimationFrame(fitChat);return}
+ if(b.dataset.act==='fav'||b.dataset.act==='wrong'){const x=m._x;if(!x){toast('这条回答还没保存好，稍后再试');return}const pre=b.dataset.act==='fav'?'fq':'wq',id=pre+'-'+x.id;
+  if(pre==='fq'){if(NB.has(id)){delNB(id);toast('已取消收藏')}else{putNB(qaItem('fq',x));toast('已收藏这条回答')}}else{const w=NB.get(id);if(w&&w.st!=='done')openNB('wrong',id);else{putNB(qaItem('wq',x));toast('已记入错题本')}}return}
+ if(b.dataset.act==='board'){const u=m.previousElementSibling;showOnBoard('Claude 的讲解',u&&u.classList.contains('u')?'问：'+u.textContent.slice(0,80):'',md(m._a||''));return}
+ if(b.dataset.act==='more')ask('详细一点：把上一个回答展开讲，按“公式 → 每个符号 → 代入数字 → 结果”分步骤，带完整算式。','更详细');
+ else if(b.dataset.act==='copy'){const t=m&&m._a||'';(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('已复制'),()=>toast('复制不了，可以长按选中文字'))}};
+$('cform').onsubmit=e=>{e.preventDefault();if(busy){busy.abort();return}const v=$('q').value;$('q').value='';ask(v)};
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('cform').requestSubmit()}});
+$('quick').onclick=e=>{const b=e.target.closest('button[data-q]');if(b){stop();ask(b.dataset.q,b.textContent)}};
+$('newchat').onclick=()=>{if(busy)busy.abort();for(const k of X.keys())if(col)col.doc(k).delete().catch(()=>{});X=new Map();pend.clear();mirror();hist=[];renderedKeys='';$('log').innerHTML=HINT;toast('已开始新对话')};
+
+/* ---------- keyboard ---------- */
+document.addEventListener('keydown',e=>{
+ if($('viewer').classList.contains('on')){if(e.key==='Escape')$('viewer').classList.remove('on');else if(e.key==='ArrowRight')$('vnext').click();else if(e.key==='ArrowLeft')$('vprev').click();return}
+ if($('toc').classList.contains('on')){if(e.key==='Escape')$('toc').classList.remove('on');return}
+ if(e.key==='Escape'&&!$('bshow').hidden){$('bsx').click();return}
+ if(/^(TEXTAREA|INPUT|SELECT)$/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(e.key===' '||e.key==='ArrowRight'){if(e.target.tagName==='BUTTON'&&e.key===' ')return;e.preventDefault();if(e.shiftKey)$('nS').click();else $('nP').click()}
+ else if(e.key==='ArrowLeft'){e.preventDefault();if(e.shiftKey)$('pS').click();else $('pP').click()}
+ else if(e.key==='Escape'&&$('grid').dataset.v==='info')view('board');
+ else if(e.key.toLowerCase()==='s'&&!e.shiftKey)toggleFavStep()});
+
+/* ---------- start ---------- */
+if(L.length){layout();renderLesson();renderStep();renderLog(true);renderNB();ptab(store.get('ptab','ask'));initDb();loadMat()}
+}
+FEAPP();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" async></script>
+</body>
+</html>
